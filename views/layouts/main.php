@@ -102,6 +102,17 @@ $canAccessStudent = !Yii::$app->user->isGuest && (
     canAccessRoute('/student')
 );
 
+$canAccessFees = !Yii::$app->user->isGuest && (
+    Yii::$app->user->can('SuperAdmin') ||
+    Yii::$app->user->can('admin') ||
+    Yii::$app->user->can('manageFees') ||
+    Yii::$app->user->can('manageFinancialRecords') ||
+    Yii::$app->user->can('manageRbac') ||
+    canAccessRoute('/fees/*') ||
+    canAccessRoute('/fees/default/index') ||
+    canAccessRoute('/fees')
+);
+
 $canManageExam = !Yii::$app->user->isGuest && (
     Yii::$app->user->can('SuperAdmin') ||
     Yii::$app->user->can('admin') ||
@@ -115,6 +126,7 @@ $canManageExam = !Yii::$app->user->isGuest && (
 
 $canTakeExam = !Yii::$app->user->isGuest && (
     $canManageExam ||
+    Yii::$app->user->can('Student') ||
     canAccessRoute('/exam/take/*') ||
     canAccessRoute('/exam/take/index') ||
     canAccessRoute('/exam/take')
@@ -580,6 +592,16 @@ body.crm-body {
             <a class="nav-link <?= isMenuActive(['/site/index', '']) ?>" href="<?= Url::to(['/site/index']) ?>">
                 <i class="fa-solid fa-house"></i> Dashboard
             </a>
+            <?php if ($canAccessStudent): ?>
+                <a class="nav-link <?= isMenuActive(['/site/student-dashboard', '/site/my-receipt']) ?>" href="<?= Url::to(['/site/student-dashboard']) ?>">
+                    <i class="fa-solid fa-chalkboard"></i> Student Dashboard
+                </a>
+            <?php endif; ?>
+            <?php if ($canAccessEmployee): ?>
+                <a class="nav-link <?= isMenuActive(['/site/employee-dashboard']) ?>" href="<?= Url::to(['/site/employee-dashboard']) ?>">
+                    <i class="fa-solid fa-briefcase"></i> Employee Dashboard
+                </a>
+            <?php endif; ?>
 
             <?php if ($canAccessCourse): ?>
                 <?php
@@ -722,6 +744,48 @@ body.crm-body {
                         </a>
                         <a class="nav-link <?= isMenuActive(['/student/stu-master/trash']) ?>" href="<?= Url::to(['/student/stu-master/trash']) ?>">
                             <i class="fa-solid fa-trash-can"></i> Trash / Deleted
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($canAccessFees): ?>
+                <?php $isFeesActive = strpos($currentRoute, 'fees/') === 0; ?>
+                <div class="nav-item crm-menu-dropdown">
+                    <div class="d-flex align-items-center position-relative">
+                        <a class="nav-link flex-grow-1 <?= $isFeesActive ? 'active' : '' ?>" href="<?= Url::to(['/fees/default/index']) ?>" style="padding-right: 38px;">
+                            <i class="fa-solid fa-indian-rupee-sign"></i> Fee Management
+                        </a>
+                        <button type="button" class="btn btn-link crm-submenu-toggle <?= $isFeesActive ? '' : 'collapsed' ?>"
+                                data-bs-toggle="collapse" data-bs-target="#feesSubmenu"
+                                aria-expanded="<?= $isFeesActive ? 'true' : 'false' ?>" aria-label="Toggle Fee Management submenu">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="collapse <?= $isFeesActive ? 'show' : '' ?> crm-submenu" id="feesSubmenu">
+                        <a class="nav-link <?= isMenuActive(['/fees/default/index']) ?>" href="<?= Url::to(['/fees/default/index']) ?>">
+                            <i class="fa-solid fa-chart-pie"></i> Overview
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/fees/account/index', '/fees/account/create', '/fees/account/view', '/fees/account/generate-monthly']) ?>" href="<?= Url::to(['/fees/account/index']) ?>">
+                            <i class="fa-solid fa-id-card"></i> Student Accounts
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/fees/payment/collect']) ?>" href="<?= Url::to(['/fees/payment/collect']) ?>">
+                            <i class="fa-solid fa-hand-holding-dollar"></i> Collect Fee
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/fees/payment/index', '/fees/payment/receipt', '/fees/payment/allocate']) ?>" href="<?= Url::to(['/fees/payment/index']) ?>">
+                            <i class="fa-solid fa-receipt"></i> Receipts &amp; Payments
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/fees/payment/adjustments']) ?>" href="<?= Url::to(['/fees/payment/adjustments']) ?>">
+                            <i class="fa-solid fa-percent"></i> Concessions
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/fees/payment/refunds', '/fees/payment/refund-create']) ?>" href="<?= Url::to(['/fees/payment/refunds']) ?>">
+                            <i class="fa-solid fa-rotate-left"></i> Refunds
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/fees/default/defaulters', '/fees/default/collections', '/fees/default/notifications']) ?>" href="<?= Url::to(['/fees/default/defaulters']) ?>">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Defaulters &amp; Reports
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/fees/setup/structures', '/fees/setup/structure-create', '/fees/setup/structure-update', '/fees/setup/structure-view', '/fees/setup/heads']) ?>" href="<?= Url::to(['/fees/setup/structures']) ?>">
+                            <i class="fa-solid fa-sliders"></i> Fee Setup
                         </a>
                     </div>
                 </div>

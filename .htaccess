@@ -1,0 +1,13 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct HTTP access to sensitive files and internal directories
+    RewriteRule ^(?:config|runtime|vendor|migrations|models|controllers|modules|components|views|commands|mail|tests)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:composer\.(?:json|lock)|package(?:-lock)?\.json|schema\.sql|yii(?:\.bat)?|\.(?:env|git|htaccess).*) - [F,L,NC]
+
+    # Forward all requests to web/ when DocumentRoot points to the project root
+    RewriteCond %{REQUEST_URI} !^/web/
+    RewriteRule ^(.*)$ web/$1 [L]
+</IfModule>

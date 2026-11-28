@@ -39,5 +39,6 @@ tests/_support/_generated
 .env
 
 #uploads
-/web/uploads/
+/web/uploads/*
+!/web/uploads/.gitkeep
 uploads/

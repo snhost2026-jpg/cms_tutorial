@@ -10,7 +10,15 @@ use yii\web\Response;
 use app\models\LoginForm;
 use app\models\ChangePasswordForm;
 use app\models\ContactForm;
+use app\components\AccessHelper;
+use app\components\DashboardDataService;
+use app\modules\employee\models\Employee;
+use app\modules\fees\models\FeePayment;
+use app\modules\fees\services\FeeLedgerService;
+use app\modules\student\models\StuMaster;
 use app\modules\users\models\UserLoginHistory;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
@@ -59,7 +67,8 @@ class SiteController extends Controller
     }
 
     /**
-     * Displays homepage.
+     * Displays role-aware homepage (Student Dashboard for students,
+     * Employee Dashboard for staff/faculty, Executive Portal for admins/managers).
      */
     public function actionIndex()
     {
@@ -67,7 +76,195 @@ class SiteController extends Controller
             return $this->redirect(['site/login']);
         }
 
+        if (!$this->isAdminStaff()) {
+            $userId = (int) Yii::$app->user->id;
+            if (DashboardDataService::resolveStudentForUser($userId) !== null || Yii::$app->user->can('Student')) {
+                return $this->actionStudentDashboard();
+            }
+            if (DashboardDataService::resolveEmployeeForUser($userId) !== null || Yii::$app->user->can('employee')) {
+                return $this->actionEmployeeDashboard();
+            }
+        }
+
         return $this->render('index');
+    }
+
+    /**
+     * Dedicated Student Dashboard (locked to own student profile for students;
+     * includes a student switcher for Admins/Managers).
+     */
+    public function actionStudentDashboard($student_id = null)
+    {
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['site/login']);
+        }
+
+        $isStaffViewer = $this->isAdminStaff()
+            || Yii::$app->user->can('manageStudent')
+            || Yii::$app->user->can('manageAcademic')
+            || AccessHelper::checkRoute('/student/*');
+
+        $studentOptions = [];
+        $student = null;
+
+        if ($isStaffViewer) {
+            try {
+                $allStudents = StuMaster::find()
+                    ->joinWith('info')
+                    ->where(['stu_master.is_status' => StuMaster::STATUS_ACTIVE])
+                    ->orderBy(['stu_info.stu_first_name' => SORT_ASC, 'stu_master.stu_master_id' => SORT_ASC])
+                    ->all();
+
+                foreach ($allStudents as $s) {
+                    $name = $s->info ? $s->info->fullName : ('Student #' . $s->stu_master_id);
+                    $reg = ($s->info && $s->info->stu_unique_id) ? $s->info->stu_unique_id : ('ID:' . $s->stu_master_id);
+                    $studentOptions[(int) $s->stu_master_id] = "{$name} ({$reg})";
+                }
+
+                if ($student_id !== null && $student_id !== '' && ctype_digit((string) $student_id)) {
+                    $student = StuMaster::find()
+                        ->with('info')
+                        ->where(['stu_master_id' => (int) $student_id, 'is_status' => StuMaster::STATUS_ACTIVE])
+                        ->one();
+                }
+                if ($student === null && !empty($allStudents)) {
+                    $student = $allStudents[0];
+                }
+            } catch (\Throwable $e) {
+                $student = null;
+            }
+        } else {
+            $student = DashboardDataService::resolveStudentForUser((int) Yii::$app->user->id);
+            if ($student === null && !Yii::$app->user->can('Student')) {
+                throw new ForbiddenHttpException('No student profile is linked to your account.');
+            }
+        }
+
+        $dashboard = $student ? DashboardDataService::buildStudentDashboard($student) : null;
+
+        return $this->render('student-dashboard', [
+            'dashboard' => $dashboard,
+            'student' => $student,
+            'isStaffViewer' => $isStaffViewer,
+            'studentOptions' => $studentOptions,
+        ]);
+    }
+
+    /**
+     * Dedicated Employee / Faculty Dashboard (locked to own employee profile for staff;
+     * includes an employee switcher for Admins/Managers/HR).
+     */
+    public function actionEmployeeDashboard($employee_id = null)
+    {
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['site/login']);
+        }
+
+        $isStaffViewer = $this->isAdminStaff()
+            || Yii::$app->user->can('hr')
+            || Yii::$app->user->can('manageEmployee')
+            || Yii::$app->user->can('manageAcademic')
+            || AccessHelper::checkRoute('/employee/*');
+
+        $employeeOptions = [];
+        $employee = null;
+
+        if ($isStaffViewer) {
+            try {
+                $allEmployees = Employee::find()
+                    ->joinWith('info')
+                    ->where(['emp_master.is_status' => Employee::STATUS_ACTIVE])
+                    ->orderBy(['emp_info.emp_first_name' => SORT_ASC, 'emp_master.emp_master_id' => SORT_ASC])
+                    ->all();
+
+                foreach ($allEmployees as $emp) {
+                    $name = $emp->info ? $emp->info->fullName : ('Employee #' . $emp->emp_master_id);
+                    $code = ($emp->info && $emp->info->employee_code) ? $emp->info->employee_code : ('ID:' . $emp->emp_master_id);
+                    $type = ($emp->info && $emp->info->employee_type) ? ucfirst(str_replace('_', '-', $emp->info->employee_type)) : '';
+                    $employeeOptions[(int) $emp->emp_master_id] = $name . " ({$code})" . ($type ? " — {$type}" : '');
+                }
+
+                if ($employee_id !== null && $employee_id !== '' && ctype_digit((string) $employee_id)) {
+                    $employee = Employee::find()
+                        ->with('info')
+                        ->where(['emp_master_id' => (int) $employee_id, 'is_status' => Employee::STATUS_ACTIVE])
+                        ->one();
+                }
+                if ($employee === null) {
+                    $employee = DashboardDataService::resolveEmployeeForUser((int) Yii::$app->user->id)
+                        ?? ($allEmployees[0] ?? null);
+                }
+            } catch (\Throwable $e) {
+                $employee = null;
+            }
+        } else {
+            $employee = DashboardDataService::resolveEmployeeForUser((int) Yii::$app->user->id);
+            if ($employee === null && !Yii::$app->user->can('employee')) {
+                throw new ForbiddenHttpException('No employee profile is linked to your account.');
+            }
+        }
+
+        $dashboard = $employee ? DashboardDataService::buildEmployeeDashboard($employee) : null;
+
+        return $this->render('employee-dashboard', [
+            'dashboard' => $dashboard,
+            'employee' => $employee,
+            'isStaffViewer' => $isStaffViewer,
+            'employeeOptions' => $employeeOptions,
+        ]);
+    }
+
+    /**
+     * Student-safe printable fee receipt verified by student ownership (or admin staff).
+     */
+    public function actionMyReceipt($id)
+    {
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['site/login']);
+        }
+
+        $payment = FeePayment::find()
+            ->with([
+                'account.student.info',
+                'account.course',
+                'account.batch',
+                'account.structure',
+                'allocations.demand.feeHead',
+                'refunds',
+            ])
+            ->where(['id' => (int) $id])
+            ->one();
+
+        if ($payment === null || $payment->account === null) {
+            throw new NotFoundHttpException('Receipt not found.');
+        }
+
+        if (!$this->isAdminStaff() && !Yii::$app->user->can('manageFees')) {
+            $ownStudent = DashboardDataService::resolveStudentForUser((int) Yii::$app->user->id);
+            if ($ownStudent === null || (int) $payment->account->student_id !== (int) $ownStudent->stu_master_id) {
+                throw new ForbiddenHttpException('You may only view your own fee receipts.');
+            }
+        }
+
+        $ledger = FeeLedgerService::computeAccountLedger($payment->account);
+
+        return $this->render('my-receipt', [
+            'payment' => $payment,
+            'paymentInfo' => $ledger['payments'][(int) $payment->id] ?? null,
+            'ledgerTotals' => $ledger['totals'],
+        ]);
+    }
+
+    private function isAdminStaff(): bool
+    {
+        if (Yii::$app->user->isGuest) {
+            return false;
+        }
+
+        return Yii::$app->user->can('SuperAdmin')
+            || Yii::$app->user->can('admin')
+            || Yii::$app->user->can('manager')
+            || Yii::$app->user->can('manageRbac');
     }
 
     /**
@@ -99,7 +296,7 @@ class SiteController extends Controller
         $this->layout = 'login';
 
         if (!Yii::$app->user->isGuest) {
-            return $this->goHome();
+            return $this->redirect(['/site/index']);
         }
 
         $model = new LoginForm();
@@ -126,10 +323,14 @@ class SiteController extends Controller
 
                         // Attempt to send OTP via PHPMailer
                         try {
-                            $smtpHost = getenv('SMTP_HOST') ?: (Yii::$app->params['smtpHost'] ?? 'smtp.gmail.com');
-                            $smtpUser = getenv('SMTP_USER') ?: (Yii::$app->params['smtpUser'] ?? '');
-                            $smtpPass = getenv('SMTP_PASS') ?: (Yii::$app->params['smtpPass'] ?? '');
-                            $smtpPort = getenv('SMTP_PORT') ?: (Yii::$app->params['smtpPort'] ?? 587);
+                            $smtpHost = (string) (Yii::$app->params['smtpHost'] ?? 'smtp.gmail.com');
+                            $smtpUser = (string) (Yii::$app->params['smtpUser'] ?? '');
+                            $smtpPass = (string) (Yii::$app->params['smtpPass'] ?? '');
+                            $smtpPort = (int) (Yii::$app->params['smtpPort'] ?? 587);
+                            $smtpEncryption = strtolower((string) (Yii::$app->params['smtpEncryption'] ?? ($smtpPort === 465 ? 'ssl' : 'tls')));
+                            $senderEmail = (string) (Yii::$app->params['senderEmail'] ?? '');
+                            $fromAddress = filter_var($senderEmail, FILTER_VALIDATE_EMAIL) ? $senderEmail : $smtpUser;
+                            $fromName = (string) ((Yii::$app->params['senderName'] ?? '') ?: ((Yii::$app->name ?? 'CMS') . ' Auth'));
 
                             if (!empty($smtpUser) && !empty($smtpPass)) {
                                 $mail = new PHPMailer(true);
@@ -138,17 +339,35 @@ class SiteController extends Controller
                                 $mail->SMTPAuth = true;
                                 $mail->Username = $smtpUser;
                                 $mail->Password = $smtpPass;
-                                $mail->SMTPSecure = 'tls';
-                                $mail->Port = (int)$smtpPort;
-                                $mail->setFrom($smtpUser, (Yii::$app->name ?? 'CMS') . ' Auth');
+                                if ($smtpEncryption === 'ssl' || $smtpEncryption === 'smtps') {
+                                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+                                } elseif ($smtpEncryption === 'none' || $smtpEncryption === '') {
+                                    $mail->SMTPSecure = '';
+                                    $mail->SMTPAutoTLS = false;
+                                } else {
+                                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                                }
+                                $mail->Port = $smtpPort;
+                                $mail->setFrom($fromAddress, $fromName);
                                 $mail->addAddress($user->email);
                                 $mail->isHTML(true);
                                 $mail->Subject = 'Your Login OTP - ' . (Yii::$app->name ?? 'CMS');
                                 $mail->Body = "<div style='font-family:Arial,sans-serif;padding:20px;'><p>Hello <b>" . htmlspecialchars($user->username) . "</b>,</p><p>Your verification code is: <h2>{$otp}</h2></p><p>Valid for 5 minutes.</p></div>";
                                 $mail->send();
-                            } else {
-                                // In local dev without SMTP credentials, display OTP as info flash
+                            } elseif (YII_ENV_DEV) {
+                                // Only show fallback OTP in local development mode
                                 Yii::$app->session->setFlash('info', 'Development mode: Your OTP is <strong>' . $otp . '</strong>');
+                            } else {
+                                Yii::error('ENABLE_LOGIN_OTP is active in production, but SMTP_USER / SMTP_PASS are missing.', __METHOD__);
+                                Yii::$app->session->remove('otp_user_id');
+                                Yii::$app->session->remove('otp_username');
+                                Yii::$app->session->remove('otp_rememberMe');
+                                Yii::$app->session->setFlash('error', 'OTP email service is not configured. Please contact the administrator.');
+
+                                return $this->render('login', [
+                                    'model' => $model,
+                                    'showOtpField' => false,
+                                ]);
                             }
 
                             $otpModel = new LoginForm();
@@ -160,8 +379,12 @@ class SiteController extends Controller
                                 'model' => $otpModel,
                                 'showOtpField' => true,
                             ]);
-                        } catch (\Exception $e) {
-                            Yii::$app->session->setFlash('error', 'OTP email could not be sent: ' . $e->getMessage());
+                        } catch (\Throwable $e) {
+                            Yii::error('Login OTP SMTP failure: ' . $e->getMessage(), __METHOD__);
+                            $errMsg = YII_ENV_DEV
+                                ? ('OTP email could not be sent: ' . $e->getMessage())
+                                : 'Unable to send verification code email right now. Please try again or contact support.';
+                            Yii::$app->session->setFlash('error', $errMsg);
                         }
                     } else {
                         Yii::$app->session->setFlash('error', 'Unable to generate OTP.');

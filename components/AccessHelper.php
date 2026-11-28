@@ -187,6 +187,9 @@ class AccessHelper extends Component
             'Dashboard & Core' => [
                 '/site/*' => 'All Site Pages (/site/*)',
                 '/site/index' => 'Dashboard (/site/index)',
+                '/site/student-dashboard' => 'Student Dashboard (/site/student-dashboard)',
+                '/site/employee-dashboard' => 'Employee Dashboard (/site/employee-dashboard)',
+                '/site/my-receipt' => 'Student Printable Fee Receipt (/site/my-receipt)',
                 '/site/change-password' => 'Change Password (/site/change-password)',
             ],
             'User & RBAC Management' => [
@@ -240,6 +243,13 @@ class AccessHelper extends Component
                 '/timetable/timetable/view' => 'View Timetable Slot (/timetable/timetable/view)',
                 '/timetable/timetable/toggle-status' => 'Toggle Timetable Slot Status (/timetable/timetable/toggle-status)',
                 '/timetable/timetable/delete' => 'Delete Timetable Slot (/timetable/timetable/delete)',
+            ],
+            'Fees Management Module' => [
+                '/fees/*' => 'All Fees Module Actions (/fees/*)',
+                '/fees/default/*' => 'Fee Dashboard, Defaulters, Collections & Notifications (/fees/default/*)',
+                '/fees/setup/*' => 'Fee Heads, Pricing Structures & Installment Templates (/fees/setup/*)',
+                '/fees/account/*' => 'Student Fee Accounts, Ledgers & Monthly Billing (/fees/account/*)',
+                '/fees/payment/*' => 'Fee Collection, Receipts, Concessions & Refunds (/fees/payment/*)',
             ],
             'Observations' => [
                 '/observation/*' => 'All Observation Pages (/observation/*)',
@@ -387,6 +397,7 @@ class AccessHelper extends Component
                 'manageCertificate' => ['/certificate/*'],
                 'manageEmployee' => ['/employee/*'],
                 'manageTimetable' => ['/timetable/*'],
+                'manageFees' => ['/fees/*'],
                 'manageAcademic' => ['/academic/*', '/timetable/*'],
                 'viewAllEmployee' => ['/employee/index', '/employee/view'],
                 'viewOwnProfile' => ['/employee/my-profile'],

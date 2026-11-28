@@ -1,15 +1,76 @@
 <?php
 
-// Ensure @mdm/admin alias is always available immediately to Yii's autoloader
-Yii::setAlias('@mdm/admin', dirname(__DIR__) . '/vendor/mdmsoft/yii2-admin');
+require_once __DIR__ . '/env.php';
+
+$basePath = dirname(__DIR__);
+cms_register_rbac_overrides($basePath);
 
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
 
+$allowActions = [
+    'site/*',
+    'login',
+    'logout',
+];
+if (YII_ENV_DEV) {
+    $allowActions[] = 'debug/*';
+    $allowActions[] = 'gii/*';
+}
+
+$isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+    || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+    || (int) ($_SERVER['SERVER_PORT'] ?? 80) === 443;
+
+$requestConfig = [
+    'cookieValidationKey' => (string) (cms_env('COOKIE_VALIDATION_KEY', 'KKtK9WeSK8zpfFaIjln5cZXJBOzEHL2p') ?: 'KKtK9WeSK8zpfFaIjln5cZXJBOzEHL2p'),
+    'csrfCookie' => [
+        'httpOnly' => true,
+        'secure' => $isHttps,
+    ],
+];
+
+// Support explicit APP_BASE_URL override, or root .htaccess rewrite into /web/index.php on shared hosting
+$explicitBaseUrl = cms_env('APP_BASE_URL', null);
+if ($explicitBaseUrl !== null && $explicitBaseUrl !== '') {
+    $requestConfig['baseUrl'] = rtrim((string) $explicitBaseUrl, '/');
+} elseif (
+    isset($_SERVER['SCRIPT_NAME'], $_SERVER['REQUEST_URI'])
+    && str_ends_with(str_replace('\\', '/', (string) $_SERVER['SCRIPT_NAME']), '/web/index.php')
+) {
+    $scriptDir = rtrim(substr(str_replace('\\', '/', (string) $_SERVER['SCRIPT_NAME']), 0, -strlen('/index.php')), '/');
+    if ($scriptDir !== '' && !str_starts_with((string) $_SERVER['REQUEST_URI'], $scriptDir . '/') && $_SERVER['REQUEST_URI'] !== $scriptDir) {
+        $requestConfig['baseUrl'] = substr($scriptDir, 0, -strlen('/web'));
+    }
+}
+
+$hasSmtpCredentials = !empty($params['smtpUser']) && !empty($params['smtpPass']);
+$useFileTransport = filter_var(cms_env('MAILER_USE_FILE_TRANSPORT', !$hasSmtpCredentials), FILTER_VALIDATE_BOOLEAN);
+
+$mailerConfig = [
+    'class' => \yii\symfonymailer\Mailer::class,
+    'viewPath' => '@app/mail',
+    'useFileTransport' => $useFileTransport,
+];
+if (!$useFileTransport && $hasSmtpCredentials) {
+    $scheme = ($params['smtpEncryption'] ?? 'tls') === 'ssl' ? 'smtps' : 'smtp';
+    $mailerConfig['transport'] = [
+        'dsn' => sprintf(
+            '%s://%s:%s@%s:%d',
+            $scheme,
+            rawurlencode((string) $params['smtpUser']),
+            rawurlencode((string) $params['smtpPass']),
+            (string) $params['smtpHost'],
+            (int) $params['smtpPort']
+        ),
+    ];
+}
+
 $config = [
     'id' => 'cms-tutorial',
     'name' => $params['companyName'],
-    'basePath' => dirname(__DIR__),
+    'basePath' => $basePath,
+    'homeUrl' => ['/site/index'],
     'bootstrap' => ['log'],
     'timeZone' => 'Asia/Kolkata',
 
@@ -20,13 +81,7 @@ $config = [
 
     'as access' => [
         'class' => 'mdm\admin\components\AccessControl',
-        'allowActions' => [
-            'site/*',
-            'login',
-            'logout',
-            'debug/*',
-            'gii/*',
-        ],
+        'allowActions' => $allowActions,
     ],
 
     'aliases' => [
@@ -65,6 +120,9 @@ $config = [
         'exam' => [
             'class' => 'app\modules\exam\Module',
         ],
+        'fees' => [
+            'class' => 'app\modules\fees\Module',
+        ],
         'student' => [
             'class' => 'app\modules\student\StudentModule',
             'createLogin' => true,
@@ -97,10 +155,15 @@ $config = [
         ],
     ],
     'components' => [
-        'request' => [
-            'cookieValidationKey' => 'KKtK9WeSK8zpfFaIjln5cZXJBOzEHL2p',
-            'baseUrl' => '',
-            'scriptUrl' => '/index.php',
+        'request' => $requestConfig,
+
+        'session' => [
+            'class' => \yii\web\Session::class,
+            'cookieParams' => [
+                'httponly' => true,
+                'secure' => $isHttps,
+                'sameSite' => \yii\web\Cookie::SAME_SITE_LAX,
+            ],
         ],
 
         'cache' => [
@@ -111,6 +174,11 @@ $config = [
             'identityClass' => 'app\models\User',
             'enableAutoLogin' => false,
             'loginUrl' => ['site/login'],
+            'identityCookie' => [
+                'name' => '_cms_identity',
+                'httpOnly' => true,
+                'secure' => $isHttps,
+            ],
         ],
 
         'authManager' => [
@@ -121,11 +189,7 @@ $config = [
             'errorAction' => 'site/error',
         ],
 
-        'mailer' => [
-            'class' => \yii\symfonymailer\Mailer::class,
-            'viewPath' => '@app/mail',
-            'useFileTransport' => true,
-        ],
+        'mailer' => $mailerConfig,
 
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -133,6 +197,20 @@ $config = [
                 [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
+                    'maskVars' => [
+                        '_SERVER.HTTP_AUTHORIZATION',
+                        '_SERVER.PHP_AUTH_USER',
+                        '_SERVER.PHP_AUTH_PW',
+                        '_SERVER.DB_PASSWORD',
+                        '_SERVER.SMTP_PASS',
+                        '_SERVER.COOKIE_VALIDATION_KEY',
+                        '_ENV.DB_PASSWORD',
+                        '_ENV.SMTP_PASS',
+                        '_ENV.COOKIE_VALIDATION_KEY',
+                        '_POST.LoginForm.password',
+                        '_POST.ChangePasswordForm.currentPassword',
+                        '_POST.ChangePasswordForm.newPassword',
+                    ],
                 ],
             ],
         ],
@@ -174,9 +252,14 @@ $config = [
                 'exam/take' => 'exam/take/index',
                 'exam/<action:[\w\-]+>' => 'exam/exam/<action>',
                 'exam' => 'exam/exam/index',
+                'fees/<controller:[\w\-]+>/<action:[\w\-]+>' => 'fees/<controller>/<action>',
+                'fees/<controller:[\w\-]+>' => 'fees/<controller>/index',
+                'fees' => 'fees/default/index',
+                'student-dashboard' => 'site/student-dashboard',
+                'employee-dashboard' => 'site/employee-dashboard',
                 'auth-assignment/<action:[\w\-]+>' => 'users/auth-assignment/<action>',
                 'auth-assignment' => 'users/auth-assignment/index',
-                '' => 'site/login',
+                '' => 'site/index',
                 'login' => 'site/login',
                 'logout' => 'site/logout',
             ],

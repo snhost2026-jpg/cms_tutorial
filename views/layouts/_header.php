@@ -47,6 +47,16 @@ $canAccessTimetable = !Yii::$app->user->isGuest && (
     \app\components\AccessHelper::checkRoute('/timetable')
 );
 
+$canAccessFees = !Yii::$app->user->isGuest && (
+    Yii::$app->user->can('SuperAdmin') ||
+    Yii::$app->user->can('admin') ||
+    Yii::$app->user->can('manageFees') ||
+    Yii::$app->user->can('manageFinancialRecords') ||
+    Yii::$app->user->can('manageRbac') ||
+    \app\components\AccessHelper::checkRoute('/fees/*') ||
+    \app\components\AccessHelper::checkRoute('/fees')
+);
+
 $canAccessEmployee = !Yii::$app->user->isGuest && (
     Yii::$app->user->can('SuperAdmin') ||
     Yii::$app->user->can('admin') ||
@@ -75,6 +85,11 @@ $items = [
         'label' => 'Timetable',
         'url' => ['/timetable/timetable/index'],
         'visible' => $canAccessTimetable,
+    ],
+    [
+        'label' => 'Fees',
+        'url' => ['/fees/default/index'],
+        'visible' => $canAccessFees,
     ],
     [
         'label' => 'Employees',
