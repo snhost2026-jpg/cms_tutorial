@@ -30,6 +30,43 @@ $this->params['breadcrumbs'] = [];
 
     <!-- Quick Access Dashboard Cards -->
     <div class="row g-4 mb-4">
+        <!-- Student Portal Dashboard Card -->
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div style="width: 48px; height: 48px; background: rgba(37, 99, 235, 0.12); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-chalkboard text-primary fs-5"></i>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary">Portal</span>
+                    </div>
+                    <h5 class="fw-bold mb-1">Student Dashboard</h5>
+                    <p class="text-muted small mb-3">View student-wise attendance, weekly timetable, online exams, and fee dues.</p>
+                    <a href="<?= Url::to(['/site/student-dashboard']) ?>" class="btn btn-primary btn-sm rounded-pill w-100">
+                        Open Student Dashboard <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Portal Dashboard Card -->
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div style="width: 48px; height: 48px; background: rgba(15, 23, 42, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-briefcase text-dark fs-5"></i>
+                        </div>
+                        <span class="badge bg-secondary-subtle text-dark">Portal</span>
+                    </div>
+                    <h5 class="fw-bold mb-1">Employee Dashboard</h5>
+                    <p class="text-muted small mb-3">View faculty teaching schedules, assigned batches, workload, and attendance activity.</p>
+                    <a href="<?= Url::to(['/site/employee-dashboard']) ?>" class="btn btn-dark btn-sm rounded-pill w-100">
+                        Open Employee Dashboard <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
         <!-- Student Management Card -->
         <div class="col-md-6 col-xl-4">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
@@ -101,6 +138,25 @@ $this->params['breadcrumbs'] = [];
                     <p class="text-muted small mb-3">Build MCQ question banks, schedule exams, and auto-grade student results.</p>
                     <a href="<?= Url::to(['/exam/exam/index']) ?>" class="btn btn-outline-success btn-sm rounded-pill w-100">
                         Open Exams <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fee Management Card -->
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div style="width: 48px; height: 48px; background: rgba(13, 110, 253, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-indian-rupee-sign text-primary fs-5"></i>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary">Finance</span>
+                    </div>
+                    <h5 class="fw-bold mb-1">Fee Management</h5>
+                    <p class="text-muted small mb-3">Manage fixed + monthly fees, installments, receipts, scholarships, and refunds.</p>
+                    <a href="<?= Url::to(['/fees/default/index']) ?>" class="btn btn-outline-primary btn-sm rounded-pill w-100">
+                        Open Fees <i class="fa-solid fa-arrow-right ms-1"></i>
                     </a>
                 </div>
             </div>

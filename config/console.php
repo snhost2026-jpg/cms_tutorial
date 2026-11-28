@@ -1,14 +1,16 @@
 <?php
 
-// Ensure @mdm/admin alias is always available immediately to Yii's autoloader
-Yii::setAlias('@mdm/admin', dirname(__DIR__) . '/vendor/mdmsoft/yii2-admin');
+require_once __DIR__ . '/env.php';
+
+$basePath = dirname(__DIR__);
+cms_register_rbac_overrides($basePath);
 
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
 
 $config = [
     'id' => 'basic-console',
-    'basePath' => dirname(__DIR__),
+    'basePath' => $basePath,
     'bootstrap' => ['log'],
     'controllerNamespace' => 'app\commands',
     'aliases' => [

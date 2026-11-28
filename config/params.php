@@ -1,30 +1,20 @@
 <?php
 
-$envFile = dirname(__DIR__) . '/.env';
-if (file_exists($envFile)) {
-    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-        $line = trim($line);
-        if ($line === '' || strpos($line, '#') === 0) continue;
-        if (strpos($line, '=') !== false) {
-            list($key, $val) = explode('=', $line, 2);
-            $key = trim($key);
-            $val = trim($val, " \t\n\r\0\x0B\"'");
-            putenv("$key=$val");
-            $_ENV[$key] = $val;
-            $_SERVER[$key] = $val;
-        }
-    }
-}
+require_once __DIR__ . '/env.php';
+
+$smtpPort = (int) (cms_env('SMTP_PORT', 587) ?: 587);
+$defaultEncryption = $smtpPort === 465 ? 'ssl' : 'tls';
 
 return [
-    'companyName' => getenv('COMPANY_NAME') ?: 'SARGNEXUS CMS',
-    'companyLogo' => getenv('COMPANY_LOGO') ?: '/uploads/logo.png',
-    'adminEmail' => getenv('ADMIN_EMAIL') ?: 'admin@example.com',
-    'senderEmail' => getenv('SENDER_EMAIL') ?: 'noreply@example.com',
-    'senderName' => getenv('SENDER_NAME') ?: 'SARGNEXUS CMS',
-    'enableLoginOtp' => filter_var(getenv('ENABLE_LOGIN_OTP') ?: false, FILTER_VALIDATE_BOOLEAN),
-    'smtpHost' => getenv('SMTP_HOST') ?: 'smtp.gmail.com',
-    'smtpPort' => getenv('SMTP_PORT') ?: 587,
-    'smtpUser' => getenv('SMTP_USER') ?: '',
-    'smtpPass' => getenv('SMTP_PASS') ?: '',
+    'companyName' => (string) (cms_env('COMPANY_NAME', 'SARGNEXUS CMS') ?: 'SARGNEXUS CMS'),
+    'companyLogo' => (string) (cms_env('COMPANY_LOGO', '/uploads/logo.png') ?: '/uploads/logo.png'),
+    'adminEmail' => (string) (cms_env('ADMIN_EMAIL', 'admin@example.com') ?: 'admin@example.com'),
+    'senderEmail' => (string) (cms_env('SENDER_EMAIL', 'noreply@example.com') ?: 'noreply@example.com'),
+    'senderName' => (string) (cms_env('SENDER_NAME', 'SARGNEXUS CMS') ?: 'SARGNEXUS CMS'),
+    'enableLoginOtp' => filter_var(cms_env('ENABLE_LOGIN_OTP', false), FILTER_VALIDATE_BOOLEAN),
+    'smtpHost' => (string) (cms_env('SMTP_HOST', 'smtp.gmail.com') ?: 'smtp.gmail.com'),
+    'smtpPort' => $smtpPort,
+    'smtpEncryption' => strtolower((string) (cms_env('SMTP_ENCRYPTION', $defaultEncryption) ?: $defaultEncryption)),
+    'smtpUser' => (string) (cms_env('SMTP_USER', '') ?? ''),
+    'smtpPass' => (string) (cms_env('SMTP_PASS', '') ?? ''),
 ];
