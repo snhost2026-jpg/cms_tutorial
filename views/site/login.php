@@ -65,6 +65,14 @@ $this->title = 'Login - ' . Yii::$app->name;
                 <?php ActiveForm::end(); ?>
 
             <?php endif; ?>
+
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="text-muted small mb-2">Looking for a new admission?</p>
+                <?= Html::a('<i class="fa-solid fa-paper-plane me-1"></i> Submit Admission Enquiry', ['/admission/enquiry/public'], [
+                    'class' => 'btn btn-outline-primary w-100 rounded-pill',
+                ]) ?>
+            </div>
         </div>
     </div>
 </div>

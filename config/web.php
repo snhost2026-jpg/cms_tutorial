@@ -12,6 +12,9 @@ $allowActions = [
     'site/*',
     'login',
     'logout',
+    'enquiry',
+    'admission/enquiry/public',
+    'admission/enquiry/success',
 ];
 if (YII_ENV_DEV) {
     $allowActions[] = 'debug/*';
@@ -122,6 +125,9 @@ $config = [
         ],
         'fees' => [
             'class' => 'app\modules\fees\Module',
+        ],
+        'admission' => [
+            'class' => 'app\modules\admission\Module',
         ],
         'student' => [
             'class' => 'app\modules\student\StudentModule',
@@ -246,6 +252,12 @@ $config = [
                 'user' => 'users/user/index',
                 'student/<action:[\w\-]+>' => 'student/stu-master/<action>',
                 'student' => 'student/stu-master/index',
+                'enquiry' => 'admission/enquiry/public',
+                'admission/enquiry/<action:[\w\-]+>' => 'admission/enquiry/<action>',
+                'admission/enquiry' => 'admission/enquiry/index',
+                'admission/application/<action:[\w\-]+>' => 'admission/application/<action>',
+                'admission/application' => 'admission/application/index',
+                'admission' => 'admission/application/index',
                 'exam/question/<action:[\w\-]+>' => 'exam/question/<action>',
                 'exam/question' => 'exam/question/index',
                 'exam/take/<action:[\w\-]+>' => 'exam/take/<action>',

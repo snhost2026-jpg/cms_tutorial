@@ -86,6 +86,25 @@ $this->params['breadcrumbs'] = [];
             </div>
         </div>
 
+        <!-- Admissions & Enquiries Card -->
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div style="width: 48px; height: 48px; background: rgba(25, 135, 84, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-user-check text-success fs-5"></i>
+                        </div>
+                        <span class="badge bg-success-subtle text-success">Admissions</span>
+                    </div>
+                    <h5 class="fw-bold mb-1">Admissions &amp; Enquiries</h5>
+                    <p class="text-muted small mb-3">Handle public admission enquiries, applications, and student enrollment.</p>
+                    <a href="<?= Url::to(['/admission/application/index']) ?>" class="btn btn-outline-success btn-sm rounded-pill w-100">
+                        Open Admissions <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
         <!-- Course Management Card -->
         <div class="col-md-6 col-xl-4">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">

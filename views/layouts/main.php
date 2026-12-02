@@ -131,6 +131,17 @@ $canTakeExam = !Yii::$app->user->isGuest && (
     canAccessRoute('/exam/take/index') ||
     canAccessRoute('/exam/take')
 );
+
+$canAccessAdmission = !Yii::$app->user->isGuest && (
+    Yii::$app->user->can('SuperAdmin') ||
+    Yii::$app->user->can('admin') ||
+    Yii::$app->user->can('manageAdmission') ||
+    Yii::$app->user->can('manageStudent') ||
+    Yii::$app->user->can('manageRbac') ||
+    canAccessRoute('/admission/*') ||
+    canAccessRoute('/admission/application/index') ||
+    canAccessRoute('/admission')
+);
 ?>
 
 <style>
@@ -749,6 +760,36 @@ body.crm-body {
                 </div>
             <?php endif; ?>
 
+            <?php if ($canAccessAdmission): ?>
+                <?php $isAdmissionActive = strpos($currentRoute, 'admission/') === 0; ?>
+                <div class="nav-item crm-menu-dropdown">
+                    <div class="d-flex align-items-center position-relative">
+                        <a class="nav-link flex-grow-1 <?= $isAdmissionActive ? 'active' : '' ?>" href="<?= Url::to(['/admission/application/index']) ?>" style="padding-right: 38px;">
+                            <i class="fa-solid fa-user-check"></i> Admissions
+                        </a>
+                        <button type="button" class="btn btn-link crm-submenu-toggle <?= $isAdmissionActive ? '' : 'collapsed' ?>"
+                                data-bs-toggle="collapse" data-bs-target="#admissionSubmenu"
+                                aria-expanded="<?= $isAdmissionActive ? 'true' : 'false' ?>" aria-label="Toggle Admissions submenu">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="collapse <?= $isAdmissionActive ? 'show' : '' ?> crm-submenu" id="admissionSubmenu">
+                        <a class="nav-link <?= isMenuActive(['/admission/application/index', '/admission/application/view', '/admission/application/update']) ?>" href="<?= Url::to(['/admission/application/index']) ?>">
+                            <i class="fa-solid fa-folder-open"></i> Applications
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/admission/application/create']) ?>" href="<?= Url::to(['/admission/application/create']) ?>">
+                            <i class="fa-solid fa-plus"></i> New Admission
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/admission/enquiry/index', '/admission/enquiry/view', '/admission/enquiry/create']) ?>" href="<?= Url::to(['/admission/enquiry/index']) ?>">
+                            <i class="fa-solid fa-inbox"></i> Enquiries
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/admission/enquiry/public', '/admission/enquiry/success']) ?>" href="<?= Url::to(['/admission/enquiry/public']) ?>">
+                            <i class="fa-solid fa-paper-plane"></i> Public Enquiry Page
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php if ($canAccessFees): ?>
                 <?php $isFeesActive = strpos($currentRoute, 'fees/') === 0; ?>
                 <div class="nav-item crm-menu-dropdown">
@@ -867,6 +908,12 @@ body.crm-body {
                         <?php endif; ?>
                     </div>
                 </div>
+            <?php endif; ?>
+
+            <?php if (Yii::$app->user->isGuest): ?>
+                <a class="nav-link <?= isMenuActive(['/admission/enquiry/public', '/admission/enquiry/success']) ?>" href="<?= Url::to(['/admission/enquiry/public']) ?>">
+                    <i class="fa-solid fa-paper-plane"></i> Admission Enquiry
+                </a>
             <?php endif; ?>
 
             <a class="nav-link <?= isMenuActive(['/site/about']) ?>" href="<?= Url::to(['/site/about']) ?>">

@@ -866,6 +866,85 @@ INSERT IGNORE INTO `auth_item_child` (`parent`, `child`) VALUES
 ('manageFees', '/fees/*');
 
 -- ------------------------------------------------------------------------------
+-- Table structure for Admission Module
+-- ------------------------------------------------------------------------------
+DROP TABLE IF EXISTS `admission_applications`;
+DROP TABLE IF EXISTS `admission_enquiries`;
+
+CREATE TABLE `admission_enquiries` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `enquiry_no` VARCHAR(30) DEFAULT NULL,
+  `student_name` VARCHAR(150) NOT NULL,
+  `phone` VARCHAR(20) NOT NULL,
+  `email` VARCHAR(150) DEFAULT NULL,
+  `guardian_name` VARCHAR(100) DEFAULT NULL,
+  `course_id` INT DEFAULT NULL,
+  `previous_school` VARCHAR(150) DEFAULT NULL,
+  `message` TEXT,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'new',
+  `follow_up_date` DATE DEFAULT NULL,
+  `staff_remarks` TEXT,
+  `created_at` DATETIME DEFAULT NULL,
+  `updated_at` DATETIME DEFAULT NULL,
+  `updated_by` INT DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_admission_enquiries_no` (`enquiry_no`),
+  KEY `idx_admission_enquiries_course` (`course_id`),
+  KEY `idx_admission_enquiries_status` (`status`),
+  KEY `idx_admission_enquiries_phone` (`phone`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `admission_applications` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `application_no` VARCHAR(30) DEFAULT NULL,
+  `enquiry_id` INT UNSIGNED DEFAULT NULL,
+  `first_name` VARCHAR(150) NOT NULL,
+  `middle_name` VARCHAR(150) DEFAULT NULL,
+  `last_name` VARCHAR(150) DEFAULT NULL,
+  `gender` VARCHAR(20) DEFAULT NULL,
+  `dob` DATE DEFAULT NULL,
+  `phone` VARCHAR(20) NOT NULL,
+  `whatsapp_no` VARCHAR(20) DEFAULT NULL,
+  `email` VARCHAR(150) DEFAULT NULL,
+  `father_name` VARCHAR(100) DEFAULT NULL,
+  `father_mobile` VARCHAR(20) DEFAULT NULL,
+  `mother_name` VARCHAR(100) DEFAULT NULL,
+  `guardian_name` VARCHAR(100) DEFAULT NULL,
+  `address_line` VARCHAR(255) DEFAULT NULL,
+  `city` VARCHAR(80) DEFAULT NULL,
+  `state` VARCHAR(80) DEFAULT NULL,
+  `pincode` VARCHAR(10) DEFAULT NULL,
+  `prev_school_name` VARCHAR(150) DEFAULT NULL,
+  `prev_class` VARCHAR(30) DEFAULT NULL,
+  `course_id` INT DEFAULT NULL,
+  `batch_id` INT DEFAULT NULL,
+  `section_id` INT DEFAULT NULL,
+  `admission_date` DATE DEFAULT NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
+  `remarks` TEXT,
+  `stu_master_id` INT UNSIGNED DEFAULT NULL,
+  `created_by` INT DEFAULT NULL,
+  `created_at` DATETIME DEFAULT NULL,
+  `updated_by` INT DEFAULT NULL,
+  `updated_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_admission_applications_no` (`application_no`),
+  KEY `idx_admission_applications_enquiry` (`enquiry_id`),
+  KEY `idx_admission_applications_course` (`course_id`),
+  KEY `idx_admission_applications_batch` (`batch_id`),
+  KEY `idx_admission_applications_status` (`status`),
+  KEY `idx_admission_applications_student` (`stu_master_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `auth_item` (`name`, `type`, `description`, `created_at`, `updated_at`) VALUES
+('manageAdmission', 2, 'Manage admission enquiries and applications', UNIX_TIMESTAMP(), UNIX_TIMESTAMP()),
+('/admission/*', 2, 'Admission module full route access', UNIX_TIMESTAMP(), UNIX_TIMESTAMP());
+
+INSERT IGNORE INTO `auth_item_child` (`parent`, `child`) VALUES
+('manager', '/admission/*'),
+('manageAdmission', '/admission/*');
+
+-- ------------------------------------------------------------------------------
 -- Sync Yii2 `migration` history table so future `php yii migrate` runs cleanly
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `migration` (
@@ -890,6 +969,7 @@ INSERT IGNORE INTO `migration` (`version`, `apply_time`) VALUES
 ('m261128_000001_create_subject_assign_table', UNIX_TIMESTAMP()),
 ('m261128_000002_add_profile_image_to_student_info', UNIX_TIMESTAMP()),
 ('m261128_000003_create_coaching_timetable_table', UNIX_TIMESTAMP()),
-('m261128_000004_create_fee_management_tables', UNIX_TIMESTAMP());
+('m261128_000004_create_fee_management_tables', UNIX_TIMESTAMP()),
+('m261129_000001_create_admission_tables', UNIX_TIMESTAMP());
 
 SET FOREIGN_KEY_CHECKS = 1;
