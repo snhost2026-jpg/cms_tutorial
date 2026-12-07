@@ -604,12 +604,12 @@ body.crm-body {
                 <i class="fa-solid fa-house"></i> Dashboard
             </a>
             <?php if ($canAccessStudent): ?>
-                <a class="nav-link <?= isMenuActive(['/site/student-dashboard', '/site/my-receipt']) ?>" href="<?= Url::to(['/site/student-dashboard']) ?>">
+                <a class="nav-link <?= isMenuActive(['/site/student-dashboard', '/site/student-profile', '/site/my-receipt']) ?>" href="<?= Url::to(['/site/student-dashboard']) ?>">
                     <i class="fa-solid fa-chalkboard"></i> Student Dashboard
                 </a>
             <?php endif; ?>
             <?php if ($canAccessEmployee): ?>
-                <a class="nav-link <?= isMenuActive(['/site/employee-dashboard']) ?>" href="<?= Url::to(['/site/employee-dashboard']) ?>">
+                <a class="nav-link <?= isMenuActive(['/site/employee-dashboard', '/site/employee-profile']) ?>" href="<?= Url::to(['/site/employee-dashboard']) ?>">
                     <i class="fa-solid fa-briefcase"></i> Employee Dashboard
                 </a>
             <?php endif; ?>
@@ -915,14 +915,6 @@ body.crm-body {
                     <i class="fa-solid fa-paper-plane"></i> Admission Enquiry
                 </a>
             <?php endif; ?>
-
-            <a class="nav-link <?= isMenuActive(['/site/about']) ?>" href="<?= Url::to(['/site/about']) ?>">
-                <i class="fa-solid fa-circle-info"></i> About
-            </a>
-
-            <a class="nav-link <?= isMenuActive(['/site/contact']) ?>" href="<?= Url::to(['/site/contact']) ?>">
-                <i class="fa-solid fa-envelope"></i> Contact
-            </a>
 
             <?php if (!Yii::$app->user->isGuest): ?>
                 <a class="nav-link text-danger mt-3" href="<?= Url::to(['/site/logout']) ?>" data-method="post">

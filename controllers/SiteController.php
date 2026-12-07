@@ -9,7 +9,6 @@ use yii\filters\VerbFilter;
 use yii\web\Response;
 use app\models\LoginForm;
 use app\models\ChangePasswordForm;
-use app\models\ContactForm;
 use app\components\AccessHelper;
 use app\components\DashboardDataService;
 use app\modules\employee\models\Employee;
@@ -86,14 +85,15 @@ class SiteController extends Controller
             }
         }
 
-        return $this->render('index');
+        return $this->render('index', [
+            'dashboard' => DashboardDataService::buildAdminDashboard(),
+        ]);
     }
 
     /**
-     * Dedicated Student Dashboard (locked to own student profile for students;
-     * includes a student switcher for Admins/Managers).
+     * Dedicated Student Dashboard.
      */
-    public function actionStudentDashboard($student_id = null)
+    public function actionStudentDashboard()
     {
         if (Yii::$app->user->isGuest) {
             return $this->redirect(['site/login']);
@@ -104,40 +104,20 @@ class SiteController extends Controller
             || Yii::$app->user->can('manageAcademic')
             || AccessHelper::checkRoute('/student/*');
 
-        $studentOptions = [];
-        $student = null;
+        $student = DashboardDataService::resolveStudentForUser((int) Yii::$app->user->id);
 
-        if ($isStaffViewer) {
+        if ($student === null && $isStaffViewer) {
             try {
-                $allStudents = StuMaster::find()
-                    ->joinWith('info')
-                    ->where(['stu_master.is_status' => StuMaster::STATUS_ACTIVE])
-                    ->orderBy(['stu_info.stu_first_name' => SORT_ASC, 'stu_master.stu_master_id' => SORT_ASC])
-                    ->all();
-
-                foreach ($allStudents as $s) {
-                    $name = $s->info ? $s->info->fullName : ('Student #' . $s->stu_master_id);
-                    $reg = ($s->info && $s->info->stu_unique_id) ? $s->info->stu_unique_id : ('ID:' . $s->stu_master_id);
-                    $studentOptions[(int) $s->stu_master_id] = "{$name} ({$reg})";
-                }
-
-                if ($student_id !== null && $student_id !== '' && ctype_digit((string) $student_id)) {
-                    $student = StuMaster::find()
-                        ->with('info')
-                        ->where(['stu_master_id' => (int) $student_id, 'is_status' => StuMaster::STATUS_ACTIVE])
-                        ->one();
-                }
-                if ($student === null && !empty($allStudents)) {
-                    $student = $allStudents[0];
-                }
+                $student = StuMaster::find()
+                    ->with('info')
+                    ->where(['is_status' => StuMaster::STATUS_ACTIVE])
+                    ->orderBy(['stu_master_id' => SORT_ASC])
+                    ->one();
             } catch (\Throwable $e) {
                 $student = null;
             }
-        } else {
-            $student = DashboardDataService::resolveStudentForUser((int) Yii::$app->user->id);
-            if ($student === null && !Yii::$app->user->can('Student')) {
-                throw new ForbiddenHttpException('No student profile is linked to your account.');
-            }
+        } elseif ($student === null && !Yii::$app->user->can('Student')) {
+            throw new ForbiddenHttpException('No student profile is linked to your account.');
         }
 
         $dashboard = $student ? DashboardDataService::buildStudentDashboard($student) : null;
@@ -146,15 +126,49 @@ class SiteController extends Controller
             'dashboard' => $dashboard,
             'student' => $student,
             'isStaffViewer' => $isStaffViewer,
-            'studentOptions' => $studentOptions,
         ]);
     }
 
     /**
-     * Dedicated Employee / Faculty Dashboard (locked to own employee profile for staff;
-     * includes an employee switcher for Admins/Managers/HR).
+     * Tabbed Student Profile page opened from "More Info" on the Student Dashboard.
      */
-    public function actionEmployeeDashboard($employee_id = null)
+    public function actionStudentProfile($id = null)
+    {
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['site/login']);
+        }
+
+        $canManage = $this->isAdminStaff()
+            || Yii::$app->user->can('manageStudent')
+            || AccessHelper::checkRoute('/student/*');
+
+        $student = null;
+        if ($canManage && $id !== null && ctype_digit((string) $id)) {
+            $student = StuMaster::find()->with('info')->where(['stu_master_id' => (int) $id])->one();
+        }
+        if ($student === null) {
+            $student = DashboardDataService::resolveStudentForUser((int) Yii::$app->user->id);
+        }
+        if ($student === null && $canManage) {
+            $student = StuMaster::find()->with('info')->where(['is_status' => StuMaster::STATUS_ACTIVE])->orderBy(['stu_master_id' => SORT_ASC])->one();
+        }
+        if ($student === null) {
+            throw new NotFoundHttpException('Student profile not found.');
+        }
+
+        $dashboard = DashboardDataService::buildStudentDashboard($student);
+
+        return $this->render('student-profile', [
+            'master' => $student,
+            'dashboard' => $dashboard,
+            'canManage' => $canManage,
+        ]);
+    }
+
+    /**
+     * Dedicated Employee / Faculty Dashboard.
+     */
+    public function actionEmployeeDashboard()
     {
         if (Yii::$app->user->isGuest) {
             return $this->redirect(['site/login']);
@@ -166,42 +180,20 @@ class SiteController extends Controller
             || Yii::$app->user->can('manageAcademic')
             || AccessHelper::checkRoute('/employee/*');
 
-        $employeeOptions = [];
-        $employee = null;
+        $employee = DashboardDataService::resolveEmployeeForUser((int) Yii::$app->user->id);
 
-        if ($isStaffViewer) {
+        if ($employee === null && $isStaffViewer) {
             try {
-                $allEmployees = Employee::find()
-                    ->joinWith('info')
-                    ->where(['emp_master.is_status' => Employee::STATUS_ACTIVE])
-                    ->orderBy(['emp_info.emp_first_name' => SORT_ASC, 'emp_master.emp_master_id' => SORT_ASC])
-                    ->all();
-
-                foreach ($allEmployees as $emp) {
-                    $name = $emp->info ? $emp->info->fullName : ('Employee #' . $emp->emp_master_id);
-                    $code = ($emp->info && $emp->info->employee_code) ? $emp->info->employee_code : ('ID:' . $emp->emp_master_id);
-                    $type = ($emp->info && $emp->info->employee_type) ? ucfirst(str_replace('_', '-', $emp->info->employee_type)) : '';
-                    $employeeOptions[(int) $emp->emp_master_id] = $name . " ({$code})" . ($type ? " — {$type}" : '');
-                }
-
-                if ($employee_id !== null && $employee_id !== '' && ctype_digit((string) $employee_id)) {
-                    $employee = Employee::find()
-                        ->with('info')
-                        ->where(['emp_master_id' => (int) $employee_id, 'is_status' => Employee::STATUS_ACTIVE])
-                        ->one();
-                }
-                if ($employee === null) {
-                    $employee = DashboardDataService::resolveEmployeeForUser((int) Yii::$app->user->id)
-                        ?? ($allEmployees[0] ?? null);
-                }
+                $employee = Employee::find()
+                    ->with('info')
+                    ->where(['is_status' => Employee::STATUS_ACTIVE])
+                    ->orderBy(['emp_master_id' => SORT_ASC])
+                    ->one();
             } catch (\Throwable $e) {
                 $employee = null;
             }
-        } else {
-            $employee = DashboardDataService::resolveEmployeeForUser((int) Yii::$app->user->id);
-            if ($employee === null && !Yii::$app->user->can('employee')) {
-                throw new ForbiddenHttpException('No employee profile is linked to your account.');
-            }
+        } elseif ($employee === null && !Yii::$app->user->can('employee')) {
+            throw new ForbiddenHttpException('No employee profile is linked to your account.');
         }
 
         $dashboard = $employee ? DashboardDataService::buildEmployeeDashboard($employee) : null;
@@ -210,7 +202,43 @@ class SiteController extends Controller
             'dashboard' => $dashboard,
             'employee' => $employee,
             'isStaffViewer' => $isStaffViewer,
-            'employeeOptions' => $employeeOptions,
+        ]);
+    }
+
+    /**
+     * Tabbed Employee Profile page opened from "More Info" on the Employee Dashboard.
+     */
+    public function actionEmployeeProfile($id = null)
+    {
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['site/login']);
+        }
+
+        $canManage = $this->isAdminStaff()
+            || Yii::$app->user->can('hr')
+            || Yii::$app->user->can('manageEmployee')
+            || AccessHelper::checkRoute('/employee/*');
+
+        $employee = null;
+        if ($canManage && $id !== null && ctype_digit((string) $id)) {
+            $employee = Employee::find()->with('info')->where(['emp_master_id' => (int) $id])->one();
+        }
+        if ($employee === null) {
+            $employee = DashboardDataService::resolveEmployeeForUser((int) Yii::$app->user->id);
+        }
+        if ($employee === null && $canManage) {
+            $employee = Employee::find()->with('info')->where(['is_status' => Employee::STATUS_ACTIVE])->orderBy(['emp_master_id' => SORT_ASC])->one();
+        }
+        if ($employee === null) {
+            throw new NotFoundHttpException('Employee profile not found.');
+        }
+
+        $dashboard = DashboardDataService::buildEmployeeDashboard($employee);
+
+        return $this->render('employee-profile', [
+            'model' => $employee,
+            'assignedClasses' => $dashboard['assignedClasses'] ?? [],
+            'canManage' => $canManage,
         ]);
     }
 
@@ -503,28 +531,5 @@ class SiteController extends Controller
 
         Yii::$app->user->logout();
         return $this->redirect(['site/login']);
-    }
-
-    /**
-     * Displays about page.
-     */
-    public function actionAbout(): string
-    {
-        return $this->render('about');
-    }
-
-    /**
-     * Displays contact page.
-     */
-    public function actionContact()
-    {
-        $model = new ContactForm();
-        if ($model->load(Yii::$app->request->post()) && $model->contact(Yii::$app->params['adminEmail'])) {
-            Yii::$app->session->setFlash('contactFormSubmitted');
-            return $this->refresh();
-        }
-        return $this->render('contact', [
-            'model' => $model,
-        ]);
     }
 }

@@ -14,6 +14,7 @@ use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\filters\AccessControl;
 use yii\data\ActiveDataProvider;
+use yii\data\ArrayDataProvider;
 
 class DirectoryController extends Controller
 {
@@ -108,8 +109,34 @@ class DirectoryController extends Controller
 
     public function actionIndex()
     {
+        $rows = [];
+        foreach ($this->_entities as $key => $definition) {
+            $modelClass = $definition['class'];
+            $count = 0;
+            try {
+                $count = (int) $modelClass::find()->count();
+            } catch (\Throwable $e) {
+                $count = 0;
+            }
+
+            $rows[] = [
+                'key' => $key,
+                'label' => $definition['label'],
+                'singular' => $definition['singular'],
+                'description' => 'Browse and manage ' . strtolower($definition['label']) . '.',
+                'count' => $count,
+            ];
+        }
+
+        $dataProvider = new ArrayDataProvider([
+            'allModels' => $rows,
+            'key' => 'key',
+            'pagination' => false,
+        ]);
+
         return $this->render('index', [
             'entities' => $this->_entities,
+            'dataProvider' => $dataProvider,
         ]);
     }
 
