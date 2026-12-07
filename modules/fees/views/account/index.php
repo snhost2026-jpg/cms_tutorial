@@ -1,14 +1,16 @@
 <?php
 
 use app\modules\fees\models\StudentFeeAccount;
+use yii\bootstrap5\LinkPager;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
 /** @var yii\web\View $this */
+/** @var app\modules\fees\models\StudentFeeAccountSearch $searchModel */
+/** @var yii\data\ActiveDataProvider $dataProvider */
 /** @var StudentFeeAccount[] $accounts */
 /** @var array<int, array> $ledgers */
 /** @var array $lists */
-/** @var array $filters */
 
 $this->title = 'Student Fee Accounts';
 $this->params['breadcrumbs'][] = ['label' => 'Fee Management', 'url' => ['/fees/default/index']];
@@ -33,23 +35,30 @@ $fmt = static fn($v) => '₹' . number_format((float) $v, 2);
 <div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body p-4">
         <?= Html::beginForm(['index'], 'get', ['class' => 'row g-3 align-items-end']) ?>
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Search</label>
+                <?= Html::activeTextInput($searchModel, 'q', [
+                    'class' => 'form-control form-control-sm',
+                    'placeholder' => 'Reg no, student name, mobile...',
+                ]) ?>
+            </div>
+            <div class="col-md-3">
                 <label class="form-label small fw-semibold">Student</label>
-                <?= Html::dropDownList('student_id', $filters['student_id'], $lists['student'], [
+                <?= Html::activeDropDownList($searchModel, 'student_id', $lists['student'], [
                     'class' => 'form-select form-select-sm',
                     'prompt' => 'All Students',
                 ]) ?>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label small fw-semibold">Course</label>
-                <?= Html::dropDownList('course_id', $filters['course_id'], $lists['course'], [
+                <?= Html::activeDropDownList($searchModel, 'course_id', $lists['course'], [
                     'class' => 'form-select form-select-sm',
                     'prompt' => 'All Courses',
                 ]) ?>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label small fw-semibold">Status</label>
-                <?= Html::dropDownList('status', $filters['status'], StudentFeeAccount::statusOptions(), [
+                <?= Html::activeDropDownList($searchModel, 'status', StudentFeeAccount::statusOptions(), [
                     'class' => 'form-select form-select-sm',
                     'prompt' => 'All Statuses',
                 ]) ?>
@@ -115,4 +124,9 @@ $fmt = static fn($v) => '₹' . number_format((float) $v, 2);
             </tbody>
         </table>
     </div>
+    <?php if (isset($dataProvider) && $dataProvider->pagination && $dataProvider->pagination->pageCount > 1): ?>
+        <div class="card-footer bg-white border-top py-3 px-4">
+            <?= LinkPager::widget(['pagination' => $dataProvider->pagination]) ?>
+        </div>
+    <?php endif; ?>
 </div>

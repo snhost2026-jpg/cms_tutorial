@@ -1,7 +1,13 @@
 <?php
 
+use yii\bootstrap5\LinkPager;
 use yii\helpers\Html;
 use yii\helpers\Url;
+
+/** @var yii\web\View $this */
+/** @var app\modules\users\models\UserSearch $searchModel */
+/** @var yii\data\ActiveDataProvider $dataProvider */
+/** @var app\models\User[] $users */
 
 $this->title = 'User Management';
 ?>
@@ -28,6 +34,31 @@ $this->title = 'User Management';
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
+
+<div class="card border-0 shadow-sm rounded-4 mb-3">
+    <div class="card-body p-3">
+        <?= Html::beginForm(['index'], 'get', ['class' => 'row g-2 align-items-end']) ?>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold mb-1">Search</label>
+                <?= Html::activeTextInput($searchModel, 'q', [
+                    'class' => 'form-control form-control-sm',
+                    'placeholder' => 'User ID, username, or email...',
+                ]) ?>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Status</label>
+                <?= Html::activeDropDownList($searchModel, 'status', ['10' => 'Active', '9' => 'Inactive', '0' => 'Deleted'], [
+                    'prompt' => 'All Statuses',
+                    'class' => 'form-select form-select-sm',
+                ]) ?>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <?= Html::submitButton('Filter', ['class' => 'btn btn-sm btn-primary flex-grow-1']) ?>
+                <?= Html::a('Reset', ['index'], ['class' => 'btn btn-sm btn-outline-secondary']) ?>
+            </div>
+        <?= Html::endForm() ?>
+    </div>
+</div>
 
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
     <div class="card-body p-0">
@@ -119,6 +150,11 @@ $this->title = 'User Management';
                 </tbody>
             </table>
         </div>
+        <?php if (isset($dataProvider) && $dataProvider->pagination && $dataProvider->pagination->pageCount > 1): ?>
+            <div class="p-3 border-top">
+                <?= LinkPager::widget(['pagination' => $dataProvider->pagination]) ?>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 

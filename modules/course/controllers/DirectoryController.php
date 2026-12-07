@@ -7,8 +7,10 @@ use app\components\AccessHelper;
 use app\modules\course\models\CourseRecord;
 use app\modules\course\models\Batch;
 use app\modules\course\models\Course;
+use app\modules\course\models\CourseDirectorySearch;
 use app\modules\course\models\Section;
 use app\modules\course\models\Subject;
+use yii\helpers\ArrayHelper;
 use yii\web\Controller;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
@@ -143,20 +145,24 @@ class DirectoryController extends Controller
     public function actionRecords($entity)
     {
         $definition = $this->getEntity($entity);
-        $modelClass = $definition['class'];
-        $relations = [];
-        foreach ($definition['fields'] as $field) {
-            if (isset($field['relation'])) {
-                $relations[] = $field['relation'];
-            }
-        }
+        $searchModel = new CourseDirectorySearch();
+        $dataProvider = $searchModel->search($entity, $definition, Yii::$app->request->queryParams, 20);
+
+        $filterLists = [
+            'course' => isset($definition['fields']['course_id'])
+                ? ArrayHelper::map(Course::find()->orderBy(['name' => SORT_ASC])->all(), 'id', 'name')
+                : [],
+            'batch' => isset($definition['fields']['batch_id'])
+                ? ArrayHelper::map(Batch::find()->orderBy(['name' => SORT_ASC])->all(), 'id', 'name')
+                : [],
+        ];
 
         return $this->render('records', [
             'entity' => $entity,
             'definition' => $definition,
-            'dataProvider' => new ActiveDataProvider([
-                'query' => $modelClass::find()->with($relations)->orderBy(['id' => SORT_DESC]),
-            ]),
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'filterLists' => $filterLists,
         ]);
     }
 

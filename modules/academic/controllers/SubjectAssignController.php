@@ -5,6 +5,7 @@ namespace app\modules\academic\controllers;
 use Yii;
 use app\components\AccessHelper;
 use app\modules\academic\models\SubjectAssign;
+use app\modules\academic\models\SubjectAssignSearch;
 use app\modules\course\models\Batch;
 use app\modules\course\models\Course;
 use app\modules\course\models\Section;
@@ -56,15 +57,13 @@ class SubjectAssignController extends Controller
             return $this->redirect(['index']);
         }
 
-        $query = SubjectAssign::find()->with(['course', 'batch', 'section', 'employee.info']);
+        $searchModel = new SubjectAssignSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, 25);
 
         return $this->render('index', [
             'model' => $model,
-            'dataProvider' => new ActiveDataProvider([
-                'query' => $query,
-                'pagination' => ['pageSize' => 25],
-                'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
-            ]),
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
             'courseOptions' => $this->courseOptions(),
             'batchOptions' => $this->batchOptions(),
             'sectionOptions' => $this->sectionOptions(),

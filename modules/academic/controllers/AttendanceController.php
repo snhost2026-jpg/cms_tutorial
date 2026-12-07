@@ -6,6 +6,7 @@ use Yii;
 use app\components\AccessHelper;
 use app\modules\course\models\Section;
 use app\modules\academic\models\StudentAttendance;
+use app\modules\academic\models\StudentAttendanceSearch;
 use app\modules\course\models\Subject;
 use app\modules\student\models\StuMaster;
 use yii\data\ActiveDataProvider;
@@ -196,98 +197,14 @@ class AttendanceController extends Controller
 
     public function actionHistory()
     {
-        $request = Yii::$app->request;
-        $sectionId = $this->parseId($request->get('section_id'), 'section');
-        $subjectId = $this->parseId($request->get('subject_id'), 'subject');
-        $dateFrom = $this->parseOptionalDate($request->get('date_from'), 'start');
-        $dateTo = $this->parseOptionalDate($request->get('date_to'), 'end');
-
-        if ($dateFrom !== null && $dateTo !== null && $dateFrom > $dateTo) {
-            throw new BadRequestHttpException('The start date must not be later than the end date.');
-        }
-
-        $section = null;
-        if ($sectionId !== null) {
-            $section = Section::findOne($sectionId);
-            if ($section === null) {
-                throw new NotFoundHttpException('The selected section does not exist.');
-            }
-        }
-
-        if ($subjectId !== null && Subject::findOne($subjectId) === null) {
-            throw new NotFoundHttpException('The selected subject does not exist.');
-        }
-
-        $sessionsQuery = (new Query())
-            ->select([
-                'section_id' => 'attendance.section_id',
-                'section_name' => 'section.name',
-                'subject_id' => 'attendance.subject_id',
-                'subject_name' => 'subject.name',
-                'attendance_date' => 'attendance.attendance_date',
-                'total_count' => new Expression('COUNT(*)'),
-                'present_count' => new Expression(
-                    'SUM(CASE WHEN attendance.status = :present THEN 1 ELSE 0 END)',
-                    [':present' => StudentAttendance::STATUS_PRESENT]
-                ),
-                'absent_count' => new Expression(
-                    'SUM(CASE WHEN attendance.status = :absent THEN 1 ELSE 0 END)',
-                    [':absent' => StudentAttendance::STATUS_ABSENT]
-                ),
-                'late_count' => new Expression(
-                    'SUM(CASE WHEN attendance.status = :late THEN 1 ELSE 0 END)',
-                    [':late' => StudentAttendance::STATUS_LATE]
-                ),
-                'excused_count' => new Expression(
-                    'SUM(CASE WHEN attendance.status = :excused THEN 1 ELSE 0 END)',
-                    [':excused' => StudentAttendance::STATUS_EXCUSED]
-                ),
-            ])
-            ->from(['attendance' => StudentAttendance::tableName()])
-            ->innerJoin(['section' => Section::tableName()], 'section.id = attendance.section_id')
-            ->innerJoin(['subject' => Subject::tableName()], 'subject.id = attendance.subject_id')
-            ->groupBy([
-                'attendance.section_id',
-                'section.name',
-                'attendance.subject_id',
-                'subject.name',
-                'attendance.attendance_date',
-            ]);
-
-        if ($sectionId !== null) {
-            $sessionsQuery->andWhere(['attendance.section_id' => $sectionId]);
-        }
-        if ($subjectId !== null) {
-            $sessionsQuery->andWhere(['attendance.subject_id' => $subjectId]);
-        }
-        if ($dateFrom !== null) {
-            $sessionsQuery->andWhere(['>=', 'attendance.attendance_date', $dateFrom]);
-        }
-        if ($dateTo !== null) {
-            $sessionsQuery->andWhere(['<=', 'attendance.attendance_date', $dateTo]);
-        }
-
-        $query = (new Query())
-            ->select('*')
-            ->from(['session_summary' => $sessionsQuery])
-            ->orderBy([
-                'attendance_date' => SORT_DESC,
-                'section_name' => SORT_ASC,
-                'subject_name' => SORT_ASC,
-            ]);
+        $searchModel = new StudentAttendanceSearch();
+        $dataProvider = $searchModel->searchSessions(Yii::$app->request->queryParams, 25);
 
         return $this->render('history', [
-            'dataProvider' => new ActiveDataProvider([
-                'query' => $query,
-                'pagination' => ['pageSize' => 25],
-                'sort' => false,
-            ]),
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
             'sections' => $this->sectionOptions(),
             'subjects' => $this->subjectOptions(),
-            'sectionId' => $sectionId,
-            'subjectId' => $subjectId,
-            'dateFrom' => $dateFrom,
-            'dateTo' => $dateTo,
         ]);
     }
 

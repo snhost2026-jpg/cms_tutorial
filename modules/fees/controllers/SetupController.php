@@ -7,6 +7,7 @@ use app\modules\fees\models\FeeHead;
 use app\modules\fees\models\FeeInstallmentTemplate;
 use app\modules\fees\models\FeeStructure;
 use app\modules\fees\models\FeeStructureItem;
+use app\modules\fees\models\FeeStructureSearch;
 use yii\data\ActiveDataProvider;
 use yii\filters\VerbFilter;
 use yii\web\NotFoundHttpException;
@@ -67,15 +68,12 @@ class SetupController extends BaseFeeController
 
     public function actionStructures()
     {
-        $query = FeeStructure::find()
-            ->with(['course', 'batch', 'activeItems', 'activeTemplates'])
-            ->orderBy(['id' => SORT_DESC]);
+        $searchModel = new FeeStructureSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $this->module->pageSize);
 
         return $this->render('structures', [
-            'dataProvider' => new ActiveDataProvider([
-                'query' => $query,
-                'pagination' => ['pageSize' => $this->module->pageSize],
-            ]),
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
             'lists' => $this->module->resolveLists(),
         ]);
     }

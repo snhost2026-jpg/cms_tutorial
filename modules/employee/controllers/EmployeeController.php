@@ -7,6 +7,7 @@ use app\components\AccessHelper;
 use app\models\User;
 use app\modules\employee\models\Employee;
 use app\modules\employee\models\EmployeeInfo;
+use app\modules\employee\models\EmployeeSearch;
 use yii\data\ActiveDataProvider;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
@@ -60,49 +61,12 @@ class EmployeeController extends Controller
 
     public function actionIndex()
     {
-        $request = Yii::$app->request;
-        $query = Employee::find()
-            ->joinWith('info')
-            ->orderBy(['emp_first_name' => SORT_ASC, 'emp_last_name' => SORT_ASC]);
-        $search = $request->get('q', '');
-        $search = is_string($search) ? trim($search) : '';
-        $type = $request->get('employee_type');
-        $status = $request->get('status');
-        $type = is_string($type) ? $type : null;
-        $status = is_string($status) ? $status : null;
-
-        if ($search !== '') {
-            $conditions = [
-                'or',
-                ['like', 'employee_code', $search],
-                ['like', 'emp_first_name', $search],
-                ['like', 'emp_middle_name', $search],
-                ['like', 'emp_last_name', $search],
-                ['like', 'emp_email_id', $search],
-                ['like', 'emp_mobile_no', $search],
-            ];
-            if (ctype_digit($search)) {
-                $conditions[] = ['emp_master_id' => (int) $search];
-            }
-            $query->andWhere($conditions);
-        }
-        if (isset(EmployeeInfo::getTypeOptions()[$type])) {
-            $query->andWhere(['employee_type' => $type]);
-        }
-        if ($status === '0' || $status === '1') {
-            $query->andWhere(['is_status' => (int) $status]);
-        }
+        $searchModel = new EmployeeSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, 25);
 
         return $this->render('index', [
-            'dataProvider' => new ActiveDataProvider([
-                'query' => $query,
-                'pagination' => ['pageSize' => 25],
-            ]),
-            'filters' => [
-                'q' => $search,
-                'employee_type' => $type,
-                'status' => $status,
-            ],
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
         ]);
     }
 

@@ -5,10 +5,10 @@ namespace app\modules\fees\controllers;
 use Yii;
 use app\modules\fees\models\FeeAdjustment;
 use app\modules\fees\models\FeePayment;
+use app\modules\fees\models\FeePaymentSearch;
 use app\modules\fees\models\FeeRefund;
 use app\modules\fees\models\StudentFeeAccount;
 use app\modules\fees\services\FeeLedgerService;
-use yii\data\ActiveDataProvider;
 use yii\filters\VerbFilter;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
@@ -37,30 +37,12 @@ class PaymentController extends BaseFeeController
 
     public function actionIndex()
     {
-        $req = Yii::$app->request;
-        $status = trim((string) $req->get('payment_status', ''));
-        $mode = trim((string) $req->get('payment_mode', ''));
-
-        $query = FeePayment::find()
-            ->with(['account.student.info', 'account.course', 'allocations'])
-            ->orderBy(['payment_date' => SORT_DESC, 'id' => SORT_DESC]);
-
-        if ($status !== '') {
-            $query->andWhere(['payment_status' => $status]);
-        }
-        if ($mode !== '') {
-            $query->andWhere(['payment_mode' => $mode]);
-        }
+        $searchModel = new FeePaymentSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $this->module->pageSize);
 
         return $this->render('index', [
-            'dataProvider' => new ActiveDataProvider([
-                'query' => $query,
-                'pagination' => ['pageSize' => $this->module->pageSize],
-            ]),
-            'filters' => [
-                'payment_status' => $status,
-                'payment_mode' => $mode,
-            ],
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
         ]);
     }
 

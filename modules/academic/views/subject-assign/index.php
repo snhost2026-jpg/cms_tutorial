@@ -2,10 +2,12 @@
 
 use app\modules\academic\models\SubjectAssign;
 use yii\bootstrap5\ActiveForm;
+use yii\bootstrap5\LinkPager;
 use yii\helpers\Html;
 
 /** @var yii\web\View $this */
 /** @var SubjectAssign $model */
+/** @var app\modules\academic\models\SubjectAssignSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 /** @var array $courseOptions */
 /** @var array $batchOptions */
@@ -78,7 +80,24 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <div class="card border-0 shadow-sm rounded-4">
     <div class="card-header bg-white border-bottom p-4">
-        <h5 class="fw-bold mb-0">Assigned Subjects</h5>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <h5 class="fw-bold mb-0">Assigned Subjects</h5>
+            <?= Html::beginForm(['index'], 'get', ['class' => 'row g-2 align-items-center']) ?>
+                <div class="col-auto">
+                    <?= Html::activeTextInput($searchModel, 'q', ['class' => 'form-control form-control-sm', 'placeholder' => 'Subject or teacher...']) ?>
+                </div>
+                <div class="col-auto">
+                    <?= Html::activeDropDownList($searchModel, 'course_id', $courseOptions, ['prompt' => 'All Courses', 'class' => 'form-select form-select-sm']) ?>
+                </div>
+                <div class="col-auto">
+                    <?= Html::activeDropDownList($searchModel, 'employ_master_id', $teacherOptions, ['prompt' => 'All Teachers', 'class' => 'form-select form-select-sm']) ?>
+                </div>
+                <div class="col-auto d-flex gap-1">
+                    <?= Html::submitButton('Filter', ['class' => 'btn btn-sm btn-outline-primary']) ?>
+                    <?= Html::a('Reset', ['index'], ['class' => 'btn btn-sm btn-outline-secondary']) ?>
+                </div>
+            <?= Html::endForm() ?>
+        </div>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -124,6 +143,11 @@ $this->params['breadcrumbs'][] = $this->title;
             </tbody>
         </table>
     </div>
+    <?php if ($dataProvider->pagination && $dataProvider->pagination->pageCount > 1): ?>
+        <div class="card-footer bg-white border-top py-3 px-4">
+            <?= LinkPager::widget(['pagination' => $dataProvider->pagination]) ?>
+        </div>
+    <?php endif; ?>
 </div>
 
 <script>
