@@ -6,6 +6,7 @@ use Yii;
 use app\modules\fees\models\FeeAdjustment;
 use app\modules\fees\models\FeeRefund;
 use app\modules\fees\models\StudentFeeAccount;
+use app\modules\fees\models\StudentFeeAccountSearch;
 use app\modules\fees\models\StudentFeeDemand;
 use app\modules\fees\services\FeeLedgerService;
 use yii\filters\VerbFilter;
@@ -33,45 +34,21 @@ class AccountController extends BaseFeeController
 
     public function actionIndex()
     {
-        $req = Yii::$app->request;
-        $studentId = $this->cleanInt($req->get('student_id'));
-        $courseId = $this->cleanInt($req->get('course_id'));
-        $batchId = $this->cleanInt($req->get('batch_id'));
-        $status = trim((string) $req->get('status', ''));
+        $searchModel = new StudentFeeAccountSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $this->module->pageSize);
 
-        $query = StudentFeeAccount::find()
-            ->with(['student.info', 'course', 'batch', 'structure'])
-            ->orderBy(['id' => SORT_DESC]);
-
-        if ($studentId) {
-            $query->andWhere(['student_id' => $studentId]);
-        }
-        if ($courseId) {
-            $query->andWhere(['course_id' => $courseId]);
-        }
-        if ($batchId) {
-            $query->andWhere(['batch_id' => $batchId]);
-        }
-        if ($status !== '') {
-            $query->andWhere(['status' => $status]);
-        }
-
-        $accounts = $query->all();
+        $accounts = $dataProvider->getModels();
         $ledgers = [];
         foreach ($accounts as $acc) {
             $ledgers[(int) $acc->id] = FeeLedgerService::computeAccountLedger($acc)['totals'];
         }
 
         return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
             'accounts' => $accounts,
             'ledgers' => $ledgers,
             'lists' => $this->module->resolveLists(),
-            'filters' => [
-                'student_id' => $studentId,
-                'course_id' => $courseId,
-                'batch_id' => $batchId,
-                'status' => $status,
-            ],
         ]);
     }
 

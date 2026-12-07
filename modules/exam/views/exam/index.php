@@ -6,9 +6,9 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 
 /* @var $this yii\web\View */
+/* @var $searchModel app\modules\exam\models\ExamSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 /* @var $lists array */
-/* @var $filters array */
 
 $this->title = 'Online Exams';
 $this->params['breadcrumbs'][] = $this->title;
@@ -41,19 +41,19 @@ $this->params['breadcrumbs'][] = $this->title;
             <form method="get" action="<?= Url::to(['index']) ?>" class="row g-2 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label small text-muted mb-1">Search Title</label>
-                    <input type="text" name="q" value="<?= Html::encode($filters['q'] ?? '') ?>" class="form-control form-control-sm" placeholder="Exam title...">
+                    <?= Html::activeTextInput($searchModel, 'q', ['class' => 'form-control form-control-sm', 'placeholder' => 'Exam title...']) ?>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small text-muted mb-1">Course</label>
-                    <?= Html::dropDownList('course_id', $filters['course_id'], $lists['course'], ['prompt' => 'All Courses', 'class' => 'form-select form-select-sm']) ?>
+                    <?= Html::activeDropDownList($searchModel, 'course_id', $lists['course'], ['prompt' => 'All Courses', 'class' => 'form-select form-select-sm']) ?>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small text-muted mb-1">Batch</label>
-                    <?= Html::dropDownList('batch_id', $filters['batch_id'], $lists['batch'], ['prompt' => 'All Batches', 'class' => 'form-select form-select-sm']) ?>
+                    <?= Html::activeDropDownList($searchModel, 'batch_id', $lists['batch'], ['prompt' => 'All Batches', 'class' => 'form-select form-select-sm']) ?>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small text-muted mb-1">Status</label>
-                    <?= Html::dropDownList('status', $filters['status'], Exam::statusOptions(), ['prompt' => 'All Statuses', 'class' => 'form-select form-select-sm']) ?>
+                    <?= Html::activeDropDownList($searchModel, 'status', Exam::statusOptions(), ['prompt' => 'All Statuses', 'class' => 'form-select form-select-sm']) ?>
                 </div>
                 <div class="col-md-2 d-flex gap-1">
                     <button type="submit" class="btn btn-sm btn-primary flex-grow-1"><i class="fa-solid fa-filter me-1"></i> Filter</button>

@@ -1,10 +1,12 @@
 <?php
 
 use app\modules\fees\models\FeeStructure;
+use yii\bootstrap5\LinkPager;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
 /** @var yii\web\View $this */
+/** @var app\modules\fees\models\FeeStructureSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 /** @var array $lists */
 
@@ -23,6 +25,29 @@ $fmt = static fn($v) => '₹' . number_format((float) $v, 2);
         <p class="text-muted mb-0">Standard course/batch pricing plans with one-time charges, monthly tuition, and installment schedules.</p>
     </div>
     <?= Html::a('<i class="fa-solid fa-plus me-1"></i> Create Fee Structure', ['structure-create'], ['class' => 'btn btn-primary']) ?>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 px-4">
+        <?= Html::beginForm(['structures'], 'get', ['class' => 'row g-2 align-items-end']) ?>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Structure Name</label>
+                <?= Html::activeTextInput($searchModel, 'q', ['class' => 'form-control form-control-sm', 'placeholder' => 'Search structure name...']) ?>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Course</label>
+                <?= Html::activeDropDownList($searchModel, 'course_id', $lists['course'], ['prompt' => 'All Courses', 'class' => 'form-select form-select-sm']) ?>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Model</label>
+                <?= Html::activeDropDownList($searchModel, 'fee_model', FeeStructure::modelOptions(), ['prompt' => 'All Models', 'class' => 'form-select form-select-sm']) ?>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <?= Html::submitButton('Filter', ['class' => 'btn btn-primary btn-sm flex-grow-1']) ?>
+                <?= Html::a('Reset', ['structures'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
+            </div>
+        <?= Html::endForm() ?>
+    </div>
 </div>
 
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
@@ -84,4 +109,9 @@ $fmt = static fn($v) => '₹' . number_format((float) $v, 2);
             </tbody>
         </table>
     </div>
+    <?php if ($dataProvider->pagination && $dataProvider->pagination->pageCount > 1): ?>
+        <div class="card-footer bg-white border-top py-3 px-4">
+            <?= LinkPager::widget(['pagination' => $dataProvider->pagination]) ?>
+        </div>
+    <?php endif; ?>
 </div>

@@ -6,7 +6,9 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var string $entity */
 /** @var array<string, mixed> $definition */
+/** @var app\modules\course\models\CourseDirectorySearch $searchModel */
 /** @var \yii\data\ActiveDataProvider $dataProvider */
+/** @var array $filterLists */
 
 $this->title = $definition['label'];
 $this->params['breadcrumbs'][] = ['label' => 'Course Management', 'url' => ['index']];
@@ -24,6 +26,52 @@ $this->params['breadcrumbs'][] = $this->title;
 <?php if (Yii::$app->session->hasFlash('success')): ?>
     <div class="alert alert-success"><?= Html::encode(Yii::$app->session->getFlash('success')) ?></div>
 <?php endif; ?>
+
+<div class="card border-0 shadow-sm rounded-4 mb-3">
+    <div class="card-body p-3">
+        <?= Html::beginForm(['records', 'entity' => $entity], 'get', ['class' => 'row g-2 align-items-end']) ?>
+            <?= Html::hiddenInput('entity', $entity) ?>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Search</label>
+                <?= Html::activeTextInput($searchModel, 'q', [
+                    'class' => 'form-control form-control-sm',
+                    'placeholder' => 'Search name' . (in_array($entity, ['courses', 'subjects'], true) ? ' or code' : '') . '...',
+                ]) ?>
+            </div>
+            <?php if (!empty($filterLists['course'])): ?>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Course</label>
+                    <?= Html::activeDropDownList($searchModel, 'course_id', $filterLists['course'], [
+                        'prompt' => 'All Courses',
+                        'class' => 'form-select form-select-sm',
+                    ]) ?>
+                </div>
+            <?php endif; ?>
+            <?php if (!empty($filterLists['batch'])): ?>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Batch</label>
+                    <?= Html::activeDropDownList($searchModel, 'batch_id', $filterLists['batch'], [
+                        'prompt' => 'All Batches',
+                        'class' => 'form-select form-select-sm',
+                    ]) ?>
+                </div>
+            <?php endif; ?>
+            <?php if (isset($definition['fields']['active'])): ?>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Active</label>
+                    <?= Html::activeDropDownList($searchModel, 'active', ['1' => 'Active', '0' => 'Inactive'], [
+                        'prompt' => 'All',
+                        'class' => 'form-select form-select-sm',
+                    ]) ?>
+                </div>
+            <?php endif; ?>
+            <div class="col-md-2 d-flex gap-1">
+                <?= Html::submitButton('Filter', ['class' => 'btn btn-sm btn-primary flex-grow-1']) ?>
+                <?= Html::a('Reset', ['records', 'entity' => $entity], ['class' => 'btn btn-sm btn-outline-secondary']) ?>
+            </div>
+        <?= Html::endForm() ?>
+    </div>
+</div>
 
 <div class="card border-0 shadow-sm rounded-4">
     <div class="card-body">

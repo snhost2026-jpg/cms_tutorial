@@ -6,8 +6,8 @@ use yii\grid\GridView;
 use yii\helpers\Html;
 
 /** @var yii\web\View $this */
+/** @var app\modules\employee\models\EmployeeSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
-/** @var array $filters */
 
 $this->title = 'Employee Management';
 $this->params['breadcrumbs'][] = $this->title;
@@ -34,15 +34,15 @@ $this->params['breadcrumbs'][] = $this->title;
         <?= Html::beginForm(['index'], 'get', ['class' => 'row g-2 align-items-end']) ?>
             <div class="col-md-5">
                 <?= Html::label('Search', 'employee-search', ['class' => 'form-label']) ?>
-                <?= Html::textInput('q', $filters['q'], [
+                <?= Html::activeTextInput($searchModel, 'q', [
                     'id' => 'employee-search',
                     'class' => 'form-control',
-                    'placeholder' => 'Employee ID, code, name, or contact',
+                    'placeholder' => 'Employee ID, code, name, department, or contact',
                 ]) ?>
             </div>
             <div class="col-md-3">
                 <?= Html::label('Employee Type', 'employee-type', ['class' => 'form-label']) ?>
-                <?= Html::dropDownList('employee_type', $filters['employee_type'], EmployeeInfo::getTypeOptions(), [
+                <?= Html::activeDropDownList($searchModel, 'employee_type', EmployeeInfo::getTypeOptions(), [
                     'id' => 'employee-type',
                     'class' => 'form-select',
                     'prompt' => 'All types',
@@ -50,7 +50,7 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
             <div class="col-md-2">
                 <?= Html::label('Status', 'employee-status', ['class' => 'form-label']) ?>
-                <?= Html::dropDownList('status', $filters['status'], Employee::getStatusOptions(), [
+                <?= Html::activeDropDownList($searchModel, 'status', Employee::getStatusOptions(), [
                     'id' => 'employee-status',
                     'class' => 'form-select',
                     'prompt' => 'All statuses',

@@ -7,8 +7,8 @@ use app\modules\exam\models\ExamAttempt;
 use app\modules\exam\models\ExamAttemptAnswer;
 use app\modules\exam\models\ExamQuestion;
 use app\modules\exam\models\ExamQuestionMap;
+use app\modules\exam\models\ExamSearch;
 use Yii;
-use yii\data\ActiveDataProvider;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -30,43 +30,13 @@ class ExamController extends Controller
 
     public function actionIndex()
     {
-        $request = Yii::$app->request;
-        $courseId = $request->get('course_id');
-        $batchId = $request->get('batch_id');
-        $status = $request->get('status');
-        $q = trim((string) $request->get('q', ''));
-
-        $query = Exam::find()
-            ->with(['course', 'batch', 'section', 'subject'])
-            ->orderBy(['id' => SORT_DESC]);
-
-        if ($courseId !== null && $courseId !== '') {
-            $query->andWhere(['course_id' => (int) $courseId]);
-        }
-        if ($batchId !== null && $batchId !== '') {
-            $query->andWhere(['batch_id' => (int) $batchId]);
-        }
-        if ($status !== null && $status !== '') {
-            $query->andWhere(['status' => $status]);
-        }
-        if ($q !== '') {
-            $query->andWhere(['like', 'title', $q]);
-        }
-
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-            'pagination' => ['pageSize' => $this->module->pageSize],
-        ]);
+        $searchModel = new ExamSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $this->module->pageSize);
 
         return $this->render('index', [
+            'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
             'lists' => $this->module->resolveAcademicLists(),
-            'filters' => [
-                'course_id' => $courseId,
-                'batch_id' => $batchId,
-                'status' => $status,
-                'q' => $q,
-            ],
         ]);
     }
 

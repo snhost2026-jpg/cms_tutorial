@@ -4,13 +4,10 @@ use yii\grid\GridView;
 use yii\helpers\Html;
 
 /* @var $this yii\web\View */
+/* @var $searchModel app\modules\academic\models\StudentAttendanceSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 /* @var $sections array */
 /* @var $subjects array */
-/* @var $sectionId int|null */
-/* @var $subjectId int|null */
-/* @var $dateFrom string|null */
-/* @var $dateTo string|null */
 
 $this->title = 'Attendance History';
 $this->params['breadcrumbs'][] = ['label' => 'Attendance', 'url' => ['/academic/attendance/index']];
@@ -31,7 +28,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= Html::beginForm(['history'], 'get', ['class' => 'row g-3 align-items-end']) ?>
                 <div class="col-md-3">
                     <?= Html::label('Section', 'section_id', ['class' => 'form-label fw-semibold']) ?>
-                    <?= Html::dropDownList('section_id', $sectionId, $sections, [
+                    <?= Html::activeDropDownList($searchModel, 'section_id', $sections, [
                         'id' => 'section_id',
                         'class' => 'form-select',
                         'prompt' => 'All sections',
@@ -39,7 +36,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
                 <div class="col-md-3">
                     <?= Html::label('Subject', 'subject_id', ['class' => 'form-label fw-semibold']) ?>
-                    <?= Html::dropDownList('subject_id', $subjectId, $subjects, [
+                    <?= Html::activeDropDownList($searchModel, 'subject_id', $subjects, [
                         'id' => 'subject_id',
                         'class' => 'form-select',
                         'prompt' => 'All subjects',
@@ -47,11 +44,11 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
                 <div class="col-md-2">
                     <?= Html::label('From', 'date_from', ['class' => 'form-label fw-semibold']) ?>
-                    <?= Html::input('date', 'date_from', $dateFrom, ['id' => 'date_from', 'class' => 'form-control']) ?>
+                    <?= Html::activeInput('date', $searchModel, 'date_from', ['id' => 'date_from', 'class' => 'form-control']) ?>
                 </div>
                 <div class="col-md-2">
                     <?= Html::label('To', 'date_to', ['class' => 'form-label fw-semibold']) ?>
-                    <?= Html::input('date', 'date_to', $dateTo, ['id' => 'date_to', 'class' => 'form-control']) ?>
+                    <?= Html::activeInput('date', $searchModel, 'date_to', ['id' => 'date_to', 'class' => 'form-control']) ?>
                 </div>
                 <div class="col-md-2 d-flex gap-2">
                     <?= Html::submitButton('Filter', ['class' => 'btn btn-outline-primary flex-grow-1']) ?>

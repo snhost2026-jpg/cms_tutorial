@@ -7,13 +7,16 @@ use app\components\AccessHelper;
 use app\modules\course\models\CourseRecord;
 use app\modules\course\models\Batch;
 use app\modules\course\models\Course;
+use app\modules\course\models\CourseDirectorySearch;
 use app\modules\course\models\Section;
 use app\modules\course\models\Subject;
+use yii\helpers\ArrayHelper;
 use yii\web\Controller;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\filters\AccessControl;
 use yii\data\ActiveDataProvider;
+use yii\data\ArrayDataProvider;
 
 class DirectoryController extends Controller
 {
@@ -108,28 +111,58 @@ class DirectoryController extends Controller
 
     public function actionIndex()
     {
+        $rows = [];
+        foreach ($this->_entities as $key => $definition) {
+            $modelClass = $definition['class'];
+            $count = 0;
+            try {
+                $count = (int) $modelClass::find()->count();
+            } catch (\Throwable $e) {
+                $count = 0;
+            }
+
+            $rows[] = [
+                'key' => $key,
+                'label' => $definition['label'],
+                'singular' => $definition['singular'],
+                'description' => 'Browse and manage ' . strtolower($definition['label']) . '.',
+                'count' => $count,
+            ];
+        }
+
+        $dataProvider = new ArrayDataProvider([
+            'allModels' => $rows,
+            'key' => 'key',
+            'pagination' => false,
+        ]);
+
         return $this->render('index', [
             'entities' => $this->_entities,
+            'dataProvider' => $dataProvider,
         ]);
     }
 
     public function actionRecords($entity)
     {
         $definition = $this->getEntity($entity);
-        $modelClass = $definition['class'];
-        $relations = [];
-        foreach ($definition['fields'] as $field) {
-            if (isset($field['relation'])) {
-                $relations[] = $field['relation'];
-            }
-        }
+        $searchModel = new CourseDirectorySearch();
+        $dataProvider = $searchModel->search($entity, $definition, Yii::$app->request->queryParams, 20);
+
+        $filterLists = [
+            'course' => isset($definition['fields']['course_id'])
+                ? ArrayHelper::map(Course::find()->orderBy(['name' => SORT_ASC])->all(), 'id', 'name')
+                : [],
+            'batch' => isset($definition['fields']['batch_id'])
+                ? ArrayHelper::map(Batch::find()->orderBy(['name' => SORT_ASC])->all(), 'id', 'name')
+                : [],
+        ];
 
         return $this->render('records', [
             'entity' => $entity,
             'definition' => $definition,
-            'dataProvider' => new ActiveDataProvider([
-                'query' => $modelClass::find()->with($relations)->orderBy(['id' => SORT_DESC]),
-            ]),
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'filterLists' => $filterLists,
         ]);
     }
 

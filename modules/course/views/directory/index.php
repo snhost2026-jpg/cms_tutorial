@@ -1,9 +1,11 @@
 <?php
 
+use yii\grid\GridView;
 use yii\helpers\Html;
 
 /** @var yii\web\View $this */
 /** @var array<string, array<string, mixed>> $entities */
+/** @var \yii\data\ArrayDataProvider $dataProvider */
 
 $this->title = 'Course Management';
 ?>
@@ -15,17 +17,55 @@ $this->title = 'Course Management';
     </div>
 </div>
 
-<div class="row g-3">
-    <?php foreach ($entities as $key => $definition): ?>
-        <div class="col-sm-6 col-xl-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-3"><?= Html::encode($definition['label']) ?></h5>
-                    <p class="text-muted">Browse and manage <?= Html::encode(strtolower($definition['label'])) ?>.</p>
-                    <?= Html::a('Open ' . Html::encode($definition['label']), ['records', 'entity' => $key], ['class' => 'btn btn-outline-primary']) ?>
-                    <?= Html::a('Add', ['create', 'entity' => $key], ['class' => 'btn btn-primary']) ?>
-                </div>
-            </div>
-        </div>
-    <?php endforeach; ?>
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body">
+        <?= GridView::widget([
+            'dataProvider' => $dataProvider,
+            'columns' => [
+                ['class' => 'yii\grid\SerialColumn'],
+                [
+                    'attribute' => 'label',
+                    'label' => 'Category',
+                ],
+                [
+                    'attribute' => 'description',
+                    'label' => 'Description',
+                ],
+                [
+                    'attribute' => 'count',
+                    'label' => 'Total Records',
+                ],
+                [
+                    'class' => 'yii\grid\ActionColumn',
+                    'header' => 'Actions',
+                    'template' => '{open} {add}',
+                    'contentOptions' => ['class' => 'text-nowrap'],
+                    'buttons' => [
+                        'open' => static function ($url, $model) {
+                            return Html::a(
+                                '<i class="fa-solid fa-eye"></i>',
+                                ['records', 'entity' => $model['key']],
+                                [
+                                    'class' => 'btn btn-sm btn-outline-primary',
+                                    'title' => 'Open ' . $model['label'],
+                                    'aria-label' => 'Open ' . $model['label'],
+                                ]
+                            );
+                        },
+                        'add' => static function ($url, $model) {
+                            return Html::a(
+                                '<i class="fa-solid fa-plus"></i>',
+                                ['create', 'entity' => $model['key']],
+                                [
+                                    'class' => 'btn btn-sm btn-primary',
+                                    'title' => 'Add ' . $model['singular'],
+                                    'aria-label' => 'Add ' . $model['singular'],
+                                ]
+                            );
+                        },
+                    ],
+                ],
+            ],
+        ]) ?>
+    </div>
 </div>

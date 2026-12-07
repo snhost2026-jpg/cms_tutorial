@@ -8,6 +8,8 @@ use app\modules\users\models\UserCreateForm;
 use app\modules\users\models\UserUpdateForm;
 use app\modules\users\models\AdminResetPasswordForm;
 use app\modules\users\models\UserLoginHistory;
+use app\modules\users\models\UserLoginHistorySearch;
+use app\modules\users\models\UserSearch;
 use yii\web\Controller;
 use yii\filters\AccessControl;
 use yii\web\NotFoundHttpException;
@@ -54,8 +56,14 @@ class UserController extends Controller
 
     public function actionIndex()
     {
-        $users = User::find()->orderBy(['id' => SORT_DESC])->all();
-        return $this->render('index', ['users' => $users]);
+        $searchModel = new UserSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, 25);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'users' => $dataProvider->getModels(),
+        ]);
     }
 
     public function actionCreate()
@@ -283,13 +291,13 @@ class UserController extends Controller
             throw new ForbiddenHttpException('You are not allowed to access login history.');
         }
 
-        $history = UserLoginHistory::find()
-            ->with('user')
-            ->orderBy(['id' => SORT_DESC])
-            ->all();
+        $searchModel = new UserLoginHistorySearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, 30);
 
         return $this->render('login-history', [
-            'history' => $history,
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'history' => $dataProvider->getModels(),
         ]);
     }
 

@@ -4,8 +4,8 @@ namespace app\modules\exam\controllers;
 
 use app\modules\exam\models\ExamQuestion;
 use app\modules\exam\models\ExamQuestionMap;
+use app\modules\exam\models\ExamQuestionSearch;
 use Yii;
-use yii\data\ActiveDataProvider;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -26,43 +26,13 @@ class QuestionController extends Controller
 
     public function actionIndex()
     {
-        $request = Yii::$app->request;
-        $courseId = $request->get('course_id');
-        $subjectId = $request->get('subject_id');
-        $difficulty = $request->get('difficulty');
-        $q = trim((string) $request->get('q', ''));
-
-        $query = ExamQuestion::find()
-            ->with(['course', 'subject'])
-            ->orderBy(['id' => SORT_DESC]);
-
-        if ($courseId !== null && $courseId !== '') {
-            $query->andWhere(['course_id' => (int) $courseId]);
-        }
-        if ($subjectId !== null && $subjectId !== '') {
-            $query->andWhere(['subject_id' => (int) $subjectId]);
-        }
-        if ($difficulty !== null && $difficulty !== '') {
-            $query->andWhere(['difficulty' => $difficulty]);
-        }
-        if ($q !== '') {
-            $query->andWhere(['like', 'question_text', $q]);
-        }
-
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-            'pagination' => ['pageSize' => $this->module->pageSize],
-        ]);
+        $searchModel = new ExamQuestionSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $this->module->pageSize);
 
         return $this->render('index', [
+            'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
             'lists' => $this->module->resolveAcademicLists(),
-            'filters' => [
-                'course_id' => $courseId,
-                'subject_id' => $subjectId,
-                'difficulty' => $difficulty,
-                'q' => $q,
-            ],
         ]);
     }
 

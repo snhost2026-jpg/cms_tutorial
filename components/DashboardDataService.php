@@ -13,6 +13,7 @@ use app\modules\course\models\Subject;
 use app\modules\employee\models\Employee;
 use app\modules\exam\models\Exam;
 use app\modules\exam\models\ExamAttempt;
+use app\modules\fees\models\FeePayment;
 use app\modules\fees\models\StudentFeeAccount;
 use app\modules\fees\services\FeeLedgerService;
 use app\modules\student\models\StuMaster;
@@ -334,6 +335,72 @@ class DashboardDataService
             });
         }
 
+        // 5. Student Birthdays (Today & Upcoming 30 days)
+        $todayBirthdays = [];
+        $upcomingBirthdays = [];
+        if (self::tableExists('stu_info') && self::tableExists('stu_master')) {
+            $stuDobRows = (new Query())
+                ->select([
+                    'id' => 'm.stu_master_id',
+                    'first_name' => 'i.stu_first_name',
+                    'last_name' => 'i.stu_last_name',
+                    'dob' => 'i.stu_dob',
+                ])
+                ->from(['m' => 'stu_master'])
+                ->innerJoin(['i' => 'stu_info'], 'i.stu_info_id = m.stu_master_stu_info_id')
+                ->where(['m.is_status' => StuMaster::STATUS_ACTIVE])
+                ->andWhere(['not', ['i.stu_dob' => null]])
+                ->all();
+
+            $todayMd = date('m-d');
+            $todayMid = strtotime(date('Y-m-d'));
+            $currentYear = (int) date('Y');
+
+            foreach ($stuDobRows as $row) {
+                $ts = strtotime((string) $row['dob']);
+                if ($ts === false) {
+                    continue;
+                }
+                $md = date('m-d', $ts);
+                $fullName = trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''));
+                $item = [
+                    'name' => $fullName !== '' ? $fullName : ('Student #' . $row['id']),
+                    'dateLabel' => date('d M', $ts),
+                ];
+                if ($md === $todayMd) {
+                    $todayBirthdays[] = $item;
+                } else {
+                    $nextTs = strtotime($currentYear . '-' . $md);
+                    if ($nextTs < $todayMid) {
+                        $nextTs = strtotime(($currentYear + 1) . '-' . $md);
+                    }
+                    $daysAway = (int) round(($nextTs - $todayMid) / 86400);
+                    if ($daysAway > 0 && $daysAway <= 30) {
+                        $item['daysAway'] = $daysAway;
+                        $upcomingBirthdays[] = $item;
+                    }
+                }
+            }
+            usort($upcomingBirthdays, static function ($a, $b) {
+                return $a['daysAway'] <=> $b['daysAway'];
+            });
+        }
+
+        // 6. Holidays (fetched from DB if a holidays table exists; never hardcoded)
+        $holidays = [];
+        if (self::tableExists('holidays')) {
+            $holidays = (new Query())
+                ->select(['date' => 'holiday_date', 'name' => 'title'])
+                ->from('holidays')
+                ->where(['YEAR(holiday_date)' => (int) date('Y')])
+                ->orderBy(['holiday_date' => SORT_ASC])
+                ->all();
+        }
+
+        $lastAttendanceDate = !empty($attendanceStats['recent'][0]['attendance_date'])
+            ? $attendanceStats['recent'][0]['attendance_date']
+            : null;
+
         return [
             'student' => $student,
             'info' => $student->info,
@@ -341,11 +408,17 @@ class DashboardDataService
             'batch' => $batch,
             'section' => $section,
             'attendance' => $attendanceStats,
+            'lastAttendanceDate' => $lastAttendanceDate,
             'todayClasses' => $todayClasses,
             'weeklyByDay' => $weeklyByDay,
             'totalWeeklyClasses' => $totalWeeklyClasses,
             'exams' => $examData,
             'fees' => $feeData,
+            'birthdays' => [
+                'today' => $todayBirthdays,
+                'upcoming' => $upcomingBirthdays,
+            ],
+            'holidays' => $holidays,
         ];
     }
 
@@ -481,6 +554,97 @@ class DashboardDataService
                 ->all();
         }
 
+        // 5. Team Birthdays (Today & Upcoming 30 days)
+        $todayBirthdays = [];
+        $upcomingBirthdays = [];
+        if (self::tableExists('emp_info') && self::tableExists('emp_master')) {
+            $empDobRows = (new Query())
+                ->select([
+                    'id' => 'm.emp_master_id',
+                    'first_name' => 'i.emp_first_name',
+                    'last_name' => 'i.emp_last_name',
+                    'designation' => 'i.designation',
+                    'dob' => 'i.emp_dob',
+                ])
+                ->from(['m' => 'emp_master'])
+                ->innerJoin(['i' => 'emp_info'], 'i.emp_info_id = m.emp_master_emp_info_id')
+                ->where(['m.is_status' => Employee::STATUS_ACTIVE])
+                ->andWhere(['not', ['i.emp_dob' => null]])
+                ->all();
+
+            $todayMd = date('m-d');
+            $todayMid = strtotime(date('Y-m-d'));
+            $currentYear = (int) date('Y');
+
+            foreach ($empDobRows as $row) {
+                $ts = strtotime((string) $row['dob']);
+                if ($ts === false) {
+                    continue;
+                }
+                $md = date('m-d', $ts);
+                $fullName = trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''));
+                $item = [
+                    'name' => $fullName !== '' ? $fullName : ('Employee #' . $row['id']),
+                    'designation' => $row['designation'] ?: '',
+                    'dateLabel' => date('d M', $ts),
+                ];
+                if ($md === $todayMd) {
+                    $todayBirthdays[] = $item;
+                } else {
+                    $nextTs = strtotime($currentYear . '-' . $md);
+                    if ($nextTs < $todayMid) {
+                        $nextTs = strtotime(($currentYear + 1) . '-' . $md);
+                    }
+                    $daysAway = (int) round(($nextTs - $todayMid) / 86400);
+                    if ($daysAway > 0 && $daysAway <= 30) {
+                        $item['daysAway'] = $daysAway;
+                        $upcomingBirthdays[] = $item;
+                    }
+                }
+            }
+            usort($upcomingBirthdays, static function ($a, $b) {
+                return $a['daysAway'] <=> $b['daysAway'];
+            });
+        }
+
+        // 6. Active Courses & Student Counts
+        $coursesSummary = [];
+        if (self::tableExists('courses')) {
+            $courseRows = Course::find()->orderBy(['name' => SORT_ASC])->all();
+            $countsByCourse = [];
+            if (self::tableExists('stu_master')) {
+                $stuCounts = (new Query())
+                    ->select(['course_id' => 'stu_master_course_id', 'cnt' => new Expression('COUNT(*)')])
+                    ->from('stu_master')
+                    ->where(['is_status' => StuMaster::STATUS_ACTIVE])
+                    ->andWhere(['not', ['stu_master_course_id' => null]])
+                    ->groupBy(['stu_master_course_id'])
+                    ->all();
+                foreach ($stuCounts as $sc) {
+                    $countsByCourse[(int) $sc['course_id']] = (int) $sc['cnt'];
+                }
+            }
+            foreach ($courseRows as $c) {
+                $coursesSummary[] = [
+                    'id' => (int) $c->id,
+                    'name' => $c->name,
+                    'code' => $c->code,
+                    'students' => $countsByCourse[(int) $c->id] ?? 0,
+                ];
+            }
+        }
+
+        // 7. Holidays (fetched from DB if a holidays table exists; never hardcoded)
+        $holidays = [];
+        if (self::tableExists('holidays')) {
+            $holidays = (new Query())
+                ->select(['date' => 'holiday_date', 'name' => 'title'])
+                ->from('holidays')
+                ->where(['YEAR(holiday_date)' => (int) date('Y')])
+                ->orderBy(['holiday_date' => SORT_ASC])
+                ->all();
+        }
+
         return [
             'employee' => $employee,
             'info' => $employee->info,
@@ -499,6 +663,453 @@ class DashboardDataService
             'assignedClasses' => $assignedClasses,
             'recentMarkedSessions' => $recentMarkedSessions,
             'createdExams' => $createdExams,
+            'birthdays' => [
+                'today' => $todayBirthdays,
+                'upcoming' => $upcomingBirthdays,
+            ],
+            'coursesSummary' => $coursesSummary,
+            'holidays' => $holidays,
+        ];
+    }
+
+    /**
+     * Builds live Executive / Admin Dashboard dataset strictly from database records.
+     */
+    public static function buildAdminDashboard(): array
+    {
+        $todayStr = date('Y-m-d');
+        $todayDay = (int) date('N');
+        $monthStart = date('Y-m-01 00:00:00');
+        $currentYm = date('Y-m');
+
+        // 1. Students & Course Enrolment
+        $totalStudents = 0;
+        $studentsThisMonth = 0;
+        if (self::tableExists('stu_master')) {
+            $totalStudents = (int) StuMaster::find()
+                ->where(['is_status' => StuMaster::STATUS_ACTIVE])
+                ->count();
+            $studentsThisMonth = (int) StuMaster::find()
+                ->where(['is_status' => StuMaster::STATUS_ACTIVE])
+                ->andWhere(['>=', 'created_at', $monthStart])
+                ->count();
+        }
+
+        $courses = [];
+        if (self::tableExists('courses')) {
+            $courseRows = Course::find()->orderBy(['name' => SORT_ASC])->all();
+            $countsByCourse = [];
+            if (self::tableExists('stu_master')) {
+                $stuCounts = (new Query())
+                    ->select(['course_id' => 'stu_master_course_id', 'cnt' => new Expression('COUNT(*)')])
+                    ->from('stu_master')
+                    ->where(['is_status' => StuMaster::STATUS_ACTIVE])
+                    ->andWhere(['not', ['stu_master_course_id' => null]])
+                    ->groupBy(['stu_master_course_id'])
+                    ->all();
+                foreach ($stuCounts as $sc) {
+                    $countsByCourse[(int) $sc['course_id']] = (int) $sc['cnt'];
+                }
+            }
+            foreach ($courseRows as $c) {
+                $courses[] = [
+                    'name' => $c->name,
+                    'students' => $countsByCourse[(int) $c->id] ?? 0,
+                ];
+            }
+            usort($courses, static fn($a, $b) => $b['students'] <=> $a['students']);
+        }
+
+        // 2. Active Staff
+        $totalStaff = 0;
+        $teachingStaff = 0;
+        $nonTeachingStaff = 0;
+        if (self::tableExists('emp_master')) {
+            $totalStaff = (int) Employee::find()
+                ->where(['is_status' => Employee::STATUS_ACTIVE])
+                ->count();
+            if (self::tableExists('emp_info')) {
+                $typeRows = (new Query())
+                    ->select(['type' => 'i.employee_type', 'cnt' => new Expression('COUNT(*)')])
+                    ->from(['m' => 'emp_master'])
+                    ->innerJoin(['i' => 'emp_info'], 'i.emp_info_id = m.emp_master_emp_info_id')
+                    ->where(['m.is_status' => Employee::STATUS_ACTIVE])
+                    ->groupBy(['i.employee_type'])
+                    ->all();
+                foreach ($typeRows as $tr) {
+                    if ($tr['type'] === 'teaching') {
+                        $teachingStaff = (int) $tr['cnt'];
+                    } elseif ($tr['type'] === 'non_teaching') {
+                        $nonTeachingStaff = (int) $tr['cnt'];
+                    }
+                }
+            }
+        }
+
+        // 3. Fees KPI, 6-Month Trend & Recent Payments
+        $monthCollected = 0.0;
+        $monthPaymentCount = 0;
+        $outstandingDues = 0.0;
+        $overdueStudentIds = [];
+
+        if (self::tableExists('fee_payments')) {
+            $monthRow = (new Query())
+                ->select([
+                    'total' => new Expression('COALESCE(SUM(amount_paid), 0)'),
+                    'cnt' => new Expression('COUNT(*)'),
+                ])
+                ->from('fee_payments')
+                ->where(['payment_status' => FeePayment::STATUS_SUCCESS])
+                ->andWhere(['>=', 'payment_date', $monthStart])
+                ->one();
+            $monthCollected = (float) ($monthRow['total'] ?? 0);
+            $monthPaymentCount = (int) ($monthRow['cnt'] ?? 0);
+        }
+
+        if (self::tableExists('student_fee_accounts') && self::tableExists('student_fee_demands')) {
+            $activeAccounts = StudentFeeAccount::find()
+                ->where(['status' => StudentFeeAccount::STATUS_ACTIVE])
+                ->all();
+            foreach ($activeAccounts as $acc) {
+                $ledger = FeeLedgerService::computeAccountLedger($acc);
+                $outstandingDues += (float) ($ledger['totals']['outstanding'] ?? 0);
+                if (($ledger['totals']['overdue'] ?? 0) > 0.009) {
+                    $overdueStudentIds[(int) $acc->student_id] = true;
+                }
+            }
+        }
+
+        $monthBuckets = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $ts = strtotime("-{$i} months", strtotime(date('Y-m-01')));
+            $ym = date('Y-m', $ts);
+            $monthBuckets[$ym] = [
+                'label' => date('M', $ts),
+                'billed' => 0.0,
+                'collected' => 0.0,
+            ];
+        }
+        $windowStart = array_key_first($monthBuckets) . '-01';
+        $windowEnd = date('Y-m-t');
+
+        if (self::tableExists('student_fee_demands')) {
+            $billedRows = (new Query())
+                ->select([
+                    'ym' => new Expression("DATE_FORMAT(due_date, '%Y-%m')"),
+                    'total' => new Expression('COALESCE(SUM(demand_amount), 0)'),
+                ])
+                ->from('student_fee_demands')
+                ->where(['status' => 'ACTIVE'])
+                ->andWhere(['between', 'due_date', $windowStart, $windowEnd])
+                ->groupBy([new Expression("DATE_FORMAT(due_date, '%Y-%m')")])
+                ->all();
+            foreach ($billedRows as $br) {
+                if (isset($monthBuckets[$br['ym']])) {
+                    $monthBuckets[$br['ym']]['billed'] = (float) $br['total'];
+                }
+            }
+        }
+
+        if (self::tableExists('fee_payments')) {
+            $colRows = (new Query())
+                ->select([
+                    'ym' => new Expression("DATE_FORMAT(payment_date, '%Y-%m')"),
+                    'total' => new Expression('COALESCE(SUM(amount_paid), 0)'),
+                ])
+                ->from('fee_payments')
+                ->where(['payment_status' => FeePayment::STATUS_SUCCESS])
+                ->andWhere(['between', 'payment_date', $windowStart . ' 00:00:00', $windowEnd . ' 23:59:59'])
+                ->groupBy([new Expression("DATE_FORMAT(payment_date, '%Y-%m')")])
+                ->all();
+            foreach ($colRows as $cr) {
+                if (isset($monthBuckets[$cr['ym']])) {
+                    $monthBuckets[$cr['ym']]['collected'] = (float) $cr['total'];
+                }
+            }
+        }
+
+        $trendBilledTotal = array_sum(array_column($monthBuckets, 'billed'));
+        $trendCollectedTotal = array_sum(array_column($monthBuckets, 'collected'));
+
+        $recentPayments = [];
+        if (self::tableExists('fee_payments')) {
+            $pRows = FeePayment::find()
+                ->with(['account.student.info', 'account.course'])
+                ->orderBy(['payment_date' => SORT_DESC, 'id' => SORT_DESC])
+                ->limit(5)
+                ->all();
+            foreach ($pRows as $p) {
+                $stuName = ($p->account && $p->account->student && $p->account->student->info && $p->account->student->info->fullName)
+                    ? $p->account->student->info->fullName
+                    : ($p->account ? ('Student #' . $p->account->student_id) : 'Unknown');
+                $courseName = ($p->account && $p->account->course) ? $p->account->course->name : '-';
+                $st = 'pending';
+                if ($p->payment_status === FeePayment::STATUS_SUCCESS) {
+                    $st = 'paid';
+                } elseif (in_array($p->payment_status, [FeePayment::STATUS_FAILED, FeePayment::STATUS_REVERSED], true)) {
+                    $st = 'failed';
+                }
+                $recentPayments[] = [
+                    'receipt' => $p->receipt_no ?: ('PAY-' . $p->id),
+                    'student' => $stuName,
+                    'course' => $courseName,
+                    'amount' => (float) $p->amount_paid,
+                    'mode' => str_replace('_', ' ', (string) $p->payment_mode),
+                    'date' => $p->payment_date ? Yii::$app->formatter->asDatetime($p->payment_date, 'php:d M, h:i A') : '-',
+                    'status' => $st,
+                ];
+            }
+        }
+
+        // 4. Today's Attendance, Running Classes & Published Exams Today
+        $attPresent = 0;
+        $attAbsent = 0;
+        $attLateExcused = 0;
+        if (self::tableExists('student_attendance')) {
+            $attRows = (new Query())
+                ->select(['status', 'cnt' => new Expression('COUNT(*)')])
+                ->from('student_attendance')
+                ->where(['attendance_date' => $todayStr])
+                ->groupBy(['status'])
+                ->all();
+            foreach ($attRows as $ar) {
+                $cnt = (int) $ar['cnt'];
+                if ($ar['status'] === StudentAttendance::STATUS_PRESENT) {
+                    $attPresent += $cnt;
+                } elseif ($ar['status'] === StudentAttendance::STATUS_ABSENT) {
+                    $attAbsent += $cnt;
+                } elseif (in_array($ar['status'], [StudentAttendance::STATUS_LATE, StudentAttendance::STATUS_EXCUSED], true)) {
+                    $attLateExcused += $cnt;
+                }
+            }
+        }
+
+        $classesRunning = 0;
+        if (self::tableExists('coaching_timetable')) {
+            $classesRunning = (int) CoachingTimetable::find()
+                ->where([
+                    'status' => CoachingTimetable::STATUS_ACTIVE,
+                    'day_of_week' => $todayDay,
+                ])
+                ->andWhere(['<=', 'effective_from', $todayStr])
+                ->andWhere(['or', ['effective_to' => null], ['>=', 'effective_to', $todayStr]])
+                ->count();
+        }
+
+        $examsToday = 0;
+        $draftExamsCount = 0;
+        if (self::tableExists('exams')) {
+            $examsToday = (int) Exam::find()
+                ->where(['status' => Exam::STATUS_PUBLISHED])
+                ->andWhere(['or', ['start_time' => null], ['<=', new Expression('DATE(start_time)'), $todayStr]])
+                ->andWhere(['or', ['end_time' => null], ['>=', new Expression('DATE(end_time)'), $todayStr]])
+                ->count();
+            $draftExamsCount = (int) Exam::find()
+                ->where(['status' => Exam::STATUS_DRAFT])
+                ->count();
+        }
+
+        // 5. Admissions Pipeline
+        $enqTotal = 0;
+        $enqNew = 0;
+        $appTotal = 0;
+        $appPending = 0;
+        $appEnrolled = 0;
+        if (self::tableExists('admission_enquiries')) {
+            $enqTotal = (int) (new Query())->from('admission_enquiries')->count();
+            $enqNew = (int) (new Query())->from('admission_enquiries')->where(['status' => 'new'])->count();
+        }
+        if (self::tableExists('admission_applications')) {
+            $appTotal = (int) (new Query())->from('admission_applications')->count();
+            $appPending = (int) (new Query())->from('admission_applications')->where(['status' => 'pending'])->count();
+            $appEnrolled = (int) (new Query())->from('admission_applications')->where(['status' => 'enrolled'])->count();
+        }
+
+        // 6. Needs Attention (live DB counts only)
+        $attention = [
+            [
+                'icon' => 'triangle-exclamation',
+                'tone' => 'rose',
+                'title' => 'Overdue fee accounts',
+                'sub' => 'Students with past-due installments',
+                'count' => count($overdueStudentIds),
+                'route' => ['/fees/default/defaulters'],
+            ],
+            [
+                'icon' => 'user-clock',
+                'tone' => 'amber',
+                'title' => 'Applications awaiting review',
+                'sub' => 'Pending admission decisions',
+                'count' => $appPending,
+                'route' => ['/admission/application/index'],
+            ],
+            [
+                'icon' => 'inbox',
+                'tone' => 'sky',
+                'title' => 'New admission enquiries',
+                'sub' => 'Leads waiting for follow-up',
+                'count' => $enqNew,
+                'route' => ['/admission/enquiry/index'],
+            ],
+            [
+                'icon' => 'file-circle-question',
+                'tone' => 'indigo',
+                'title' => 'Exams not yet published',
+                'sub' => 'Exams currently in draft status',
+                'count' => $draftExamsCount,
+                'route' => ['/exam/exam/index'],
+            ],
+        ];
+
+        // 7. Recent Activity (merged from live DB records)
+        $events = [];
+        if (self::tableExists('fee_payments')) {
+            $latestPayments = FeePayment::find()
+                ->with(['account.student.info'])
+                ->where(['payment_status' => FeePayment::STATUS_SUCCESS])
+                ->orderBy(['payment_date' => SORT_DESC, 'id' => SORT_DESC])
+                ->limit(3)
+                ->all();
+            foreach ($latestPayments as $lp) {
+                $ts = strtotime((string) ($lp->payment_date ?: $lp->created_at));
+                if (!$ts) continue;
+                $sName = ($lp->account && $lp->account->student && $lp->account->student->info && $lp->account->student->info->fullName)
+                    ? $lp->account->student->info->fullName
+                    : 'Student';
+                $events[] = [
+                    'ts' => $ts,
+                    'icon' => 'receipt',
+                    'tone' => 'indigo',
+                    'who' => 'Accounts',
+                    'what' => 'recorded ₹' . number_format((float) $lp->amount_paid) . ' payment from ' . $sName,
+                    'time' => Yii::$app->formatter->asRelativeTime($ts),
+                ];
+            }
+        }
+        if (self::tableExists('admission_applications')) {
+            $latestApps = (new Query())
+                ->select(['first_name', 'last_name', 'status', 'created_at'])
+                ->from('admission_applications')
+                ->orderBy(['id' => SORT_DESC])
+                ->limit(3)
+                ->all();
+            foreach ($latestApps as $la) {
+                $ts = strtotime((string) $la['created_at']);
+                if (!$ts) continue;
+                $name = trim(($la['first_name'] ?? '') . ' ' . ($la['last_name'] ?? ''));
+                $events[] = [
+                    'ts' => $ts,
+                    'icon' => 'user-plus',
+                    'tone' => 'green',
+                    'who' => 'Admissions',
+                    'what' => ($la['status'] === 'enrolled' ? 'enrolled ' : 'received application for ') . ($name ?: 'applicant'),
+                    'time' => Yii::$app->formatter->asRelativeTime($ts),
+                ];
+            }
+        }
+        if (self::tableExists('exams')) {
+            $latestExams = Exam::find()->orderBy(['id' => SORT_DESC])->limit(3)->all();
+            foreach ($latestExams as $le) {
+                $ts = strtotime((string) ($le->updated_at ?: $le->created_at));
+                if (!$ts) continue;
+                $events[] = [
+                    'ts' => $ts,
+                    'icon' => 'file-pen',
+                    'tone' => 'sky',
+                    'who' => 'Online Exams',
+                    'what' => ($le->status === Exam::STATUS_PUBLISHED ? 'published ' : 'created ') . '"' . $le->title . '"',
+                    'time' => Yii::$app->formatter->asRelativeTime($ts),
+                ];
+            }
+        }
+        if (self::tableExists('stu_master') && self::tableExists('stu_info')) {
+            $latestStudents = StuMaster::find()
+                ->with('info')
+                ->where(['is_status' => StuMaster::STATUS_ACTIVE])
+                ->orderBy(['stu_master_id' => SORT_DESC])
+                ->limit(3)
+                ->all();
+            foreach ($latestStudents as $ls) {
+                $ts = strtotime((string) $ls->created_at);
+                if (!$ts) continue;
+                $sName = ($ls->info && $ls->info->fullName) ? $ls->info->fullName : ('Student #' . $ls->stu_master_id);
+                $events[] = [
+                    'ts' => $ts,
+                    'icon' => 'user-graduate',
+                    'tone' => 'amber',
+                    'who' => 'Students',
+                    'what' => 'added student record for ' . $sName,
+                    'time' => Yii::$app->formatter->asRelativeTime($ts),
+                ];
+            }
+        }
+        usort($events, static fn($a, $b) => $b['ts'] <=> $a['ts']);
+        $activity = array_slice($events, 0, 5);
+
+        $kpis = [
+            [
+                'label' => 'Total students',
+                'value' => $totalStudents,
+                'format' => 'number',
+                'icon' => 'user-graduate',
+                'tone' => 'indigo',
+                'route' => ['/student/stu-master/index'],
+                'foot' => $studentsThisMonth . ' added this month',
+            ],
+            [
+                'label' => 'Active staff',
+                'value' => $totalStaff,
+                'format' => 'number',
+                'icon' => 'user-tie',
+                'tone' => 'sky',
+                'route' => ['/employee'],
+                'foot' => $teachingStaff . ' teaching · ' . $nonTeachingStaff . ' non-teaching',
+            ],
+            [
+                'label' => 'Fees collected · ' . date('M'),
+                'value' => $monthCollected,
+                'format' => 'money',
+                'icon' => 'indian-rupee-sign',
+                'tone' => 'green',
+                'route' => ['/fees/default/index'],
+                'foot' => $monthPaymentCount . ' payment(s) recorded this month',
+            ],
+            [
+                'label' => 'Outstanding dues',
+                'value' => $outstandingDues,
+                'format' => 'money',
+                'icon' => 'hourglass-half',
+                'tone' => 'rose',
+                'route' => ['/fees/default/defaulters'],
+                'foot' => count($overdueStudentIds) . ' student(s) overdue',
+            ],
+        ];
+
+        return [
+            'kpis' => $kpis,
+            'feeTrend' => [
+                'summary' => [
+                    'collected' => $trendCollectedTotal,
+                    'billed' => $trendBilledTotal,
+                ],
+                'months' => array_values($monthBuckets),
+            ],
+            'attendance' => [
+                'present' => $attPresent,
+                'absent' => $attAbsent,
+                'late' => $attLateExcused,
+                'classesRunning' => $classesRunning,
+                'examsToday' => $examsToday,
+            ],
+            'funnel' => [
+                ['label' => 'Enquiries', 'count' => $enqTotal],
+                ['label' => 'Applications', 'count' => $appTotal],
+                ['label' => 'Enrolled', 'count' => $appEnrolled],
+            ],
+            'courses' => $courses,
+            'attention' => $attention,
+            'payments' => $recentPayments,
+            'activity' => $activity,
         ];
     }
 

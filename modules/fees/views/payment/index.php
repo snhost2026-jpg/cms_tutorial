@@ -6,8 +6,8 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 
 /** @var yii\web\View $this */
+/** @var app\modules\fees\models\FeePaymentSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
-/** @var array $filters */
 
 $this->title = 'Payments & Receipts Register';
 $this->params['breadcrumbs'][] = ['label' => 'Fee Management', 'url' => ['/fees/default/index']];
@@ -27,23 +27,38 @@ $this->params['breadcrumbs'][] = $this->title;
 <div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body p-3 px-4">
         <?= Html::beginForm(['index'], 'get', ['class' => 'row g-2 align-items-end']) ?>
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Search</label>
+                <?= Html::activeTextInput($searchModel, 'q', [
+                    'class' => 'form-control form-control-sm',
+                    'placeholder' => 'Receipt no, student, ref...',
+                ]) ?>
+            </div>
+            <div class="col-md-2">
                 <label class="form-label small fw-semibold mb-1">Status</label>
-                <?= Html::dropDownList('payment_status', $filters['payment_status'], FeePayment::statusOptions(), [
+                <?= Html::activeDropDownList($searchModel, 'payment_status', FeePayment::statusOptions(), [
                     'class' => 'form-select form-select-sm',
                     'prompt' => 'All Statuses',
                 ]) ?>
             </div>
-            <div class="col-md-4">
-                <label class="form-label small fw-semibold mb-1">Payment Mode</label>
-                <?= Html::dropDownList('payment_mode', $filters['payment_mode'], FeePayment::modeOptions(), [
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Mode</label>
+                <?= Html::activeDropDownList($searchModel, 'payment_mode', FeePayment::modeOptions(), [
                     'class' => 'form-select form-select-sm',
                     'prompt' => 'All Modes',
                 ]) ?>
             </div>
-            <div class="col-md-4 d-flex gap-2">
-                <?= Html::submitButton('Filter', ['class' => 'btn btn-primary btn-sm flex-grow-1']) ?>
-                <?= Html::a('Reset', ['index'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">From</label>
+                <?= Html::activeInput('date', $searchModel, 'date_from', ['class' => 'form-control form-control-sm']) ?>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">To</label>
+                <?= Html::activeInput('date', $searchModel, 'date_to', ['class' => 'form-control form-control-sm']) ?>
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <?= Html::submitButton('<i class="fa-solid fa-filter"></i>', ['class' => 'btn btn-primary btn-sm flex-grow-1', 'title' => 'Filter']) ?>
+                <?= Html::a('<i class="fa-solid fa-rotate-left"></i>', ['index'], ['class' => 'btn btn-outline-secondary btn-sm', 'title' => 'Reset']) ?>
             </div>
         <?= Html::endForm() ?>
     </div>
