@@ -46,18 +46,14 @@ $this->title = 'Reset Password';
 .fx .btn-ghost { background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-ink); }
 .fx .btn-ghost:hover { background: var(--fx-brand-soft); border-color: var(--fx-brand-line); color: var(--fx-brand); }
 
-.fx-card {
-    background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 18px; box-shadow: var(--fx-shadow);
-}
-.fx-card-h { padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
-.fx-card-t { font-size: .95rem; font-weight: 700; margin: 0; color: var(--fx-ink); }
-.fx-card-b { padding: 1.25rem; }
-.fx-card-f {
-    display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap;
-    padding: 1rem 1.25rem; border-top: 1px solid var(--fx-line); background: var(--fx-surface-soft);
-    border-radius: 0 0 16px 16px;
-}
+.fx-split-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-bottom: 1.75rem; align-items: start; }
+@media (min-width: 992px) { .fx-split-sec { grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: 2rem; } }
+.fx-split-aside { position: sticky; top: 1.25rem; }
+.fx-split-aside h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; color: var(--fx-ink); display: flex; align-items: center; gap: .45rem; }
+.fx-split-aside h2 i { color: var(--fx-brand); }
+.fx-split-aside p { font-size: .84rem; color: var(--fx-muted); margin: 0; line-height: 1.5; }
+.fx-split-card { background: var(--fx-surface); border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 3px rgba(27,27,58,.05), 0 4px 16px rgba(27,27,58,.03); padding: 1.5rem; }
+.fx-sticky-bar { position: sticky; bottom: 1rem; z-index: 20; display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; padding: .9rem 1.25rem; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 8px 24px rgba(27,27,58,.08); }
 
 .fx .form-label, .fx .control-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .3rem; }
 .fx .form-control {
@@ -84,15 +80,16 @@ $this->title = 'Reset Password';
         </div>
     </div>
 
-    <div class="fx-card">
-        <div class="fx-card-h">
-            <h5 class="fx-card-t">Password Reset</h5>
-        </div>
-        <?php $form = ActiveForm::begin(); ?>
-        <div class="fx-card-b">
-            <?= $form->errorSummary($model) ?>
+    <?php $form = ActiveForm::begin(); ?>
+    <?= $form->errorSummary($model) ?>
 
-            <div class="row">
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-key" aria-hidden="true"></i>New Credentials</h2>
+            <p>Enter and confirm a strong replacement password for <strong><?= Html::encode($user->username) ?></strong>.</p>
+        </div>
+        <div class="fx-split-card">
+            <div class="row g-3">
                 <div class="col-md-6">
                     <?= $form->field($model, 'new_password')->passwordInput(['class' => 'form-control']) ?>
                 </div>
@@ -101,10 +98,11 @@ $this->title = 'Reset Password';
                 </div>
             </div>
         </div>
-        <div class="fx-card-f">
-            <?= Html::a('Back', ['index'], ['class' => 'btn btn-ghost']) ?>
-            <?= Html::submitButton('Reset Password', ['class' => 'btn btn-primary']) ?>
-        </div>
-        <?php ActiveForm::end(); ?>
     </div>
+
+    <div class="fx-sticky-bar">
+        <?= Html::a('Cancel', ['index'], ['class' => 'btn btn-ghost']) ?>
+        <?= Html::submitButton('<i class="fa-solid fa-key" aria-hidden="true"></i> Reset Password', ['class' => 'btn btn-primary']) ?>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>

@@ -43,13 +43,17 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx-eyebrow { margin-bottom: .25rem; color: var(--fx-brand); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
 .fx-sub { margin: 0; color: var(--fx-muted); font-size: .925rem; }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); }
-.fx-card-body { padding: 1.5rem; }
-.fx-section-head { margin-bottom: 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--fx-line); }
-.fx-section-head h2 { margin: 0 0 .15rem; font-size: 1rem; font-weight: 700; }
-.fx-section-head p { margin: 0; color: var(--fx-muted); font-size: .825rem; }
-.fx-actions-bar { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--fx-line); }
-.fx .form-label { font-size: .82rem; font-weight: 600; color: var(--fx-ink); }
+.fx-split-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-bottom: 1.75rem; align-items: start; }
+@media (min-width: 992px) { .fx-split-sec { grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: 2rem; } }
+.fx-split-aside { position: sticky; top: 1.25rem; }
+.fx-split-aside h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; color: var(--fx-ink); display: flex; align-items: center; gap: .45rem; }
+.fx-split-aside h2 i { color: var(--fx-brand); }
+.fx-split-aside p { font-size: .84rem; color: var(--fx-muted); margin: 0; line-height: 1.5; }
+.fx-split-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 3px rgba(27,27,58,.05), 0 4px 16px rgba(27,27,58,.03); padding: 1.5rem; }
+.fx-split-card .form-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .35rem; }
+.fx-split-card .form-control, .fx-split-card .form-select { border: 1px solid var(--fx-line); border-radius: 12px; font-size: .88rem; padding: .52rem .8rem; }
+.fx-split-card .form-control:focus, .fx-split-card .form-select:focus { border-color: var(--fx-brand); box-shadow: 0 0 0 3px var(--fx-brand-soft); }
+.fx-sticky-bar { position: sticky; bottom: 1rem; z-index: 20; display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; padding: .9rem 1.25rem; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 8px 24px rgba(27,27,58,.08); }
 </style>
 
 <div class="fx">
@@ -66,14 +70,13 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 
-    <div class="fx-card">
-        <div class="fx-card-body">
-            <div class="fx-section-head">
-                <h2>Plan Header &amp; Scope</h2>
-                <p>After saving the header, you can attach one-time/monthly fee items and installment templates.</p>
-            </div>
-
-            <?php $form = ActiveForm::begin(); ?>
+    <?php $form = ActiveForm::begin(); ?>
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>Plan &amp; Billing Model</h2>
+            <p>Name the fee structure and pick the billing model and currency. After saving, you can attach fee items and installment templates.</p>
+        </div>
+        <div class="fx-split-card">
             <div class="row g-3">
                 <div class="col-md-6">
                     <?= $form->field($model, 'structure_name')->textInput(['placeholder' => 'e.g. NEET 2027 — Full Course Plan', 'maxlength' => true]) ?>
@@ -84,29 +87,39 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="col-md-3">
                     <?= $form->field($model, 'currency_code')->textInput(['maxlength' => 3]) ?>
                 </div>
+            </div>
+        </div>
+    </div>
 
-                <div class="col-md-3">
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Scope &amp; Validity</h2>
+            <p>Target the academic session, course, batch, branch, effective date window, and active status.</p>
+        </div>
+        <div class="fx-split-card">
+            <div class="row g-3">
+                <div class="col-md-6">
                     <?php if (!empty($lists['academic_session'])): ?>
                         <?= $form->field($model, 'academic_session_id')->dropDownList($lists['academic_session'], ['class' => 'form-select']) ?>
                     <?php else: ?>
                         <?= $form->field($model, 'academic_session_id')->input('number', ['min' => 1]) ?>
                     <?php endif; ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?php if (!empty($lists['course'])): ?>
                         <?= $form->field($model, 'course_id')->dropDownList($lists['course'], ['prompt' => 'Select Course', 'id' => 'fs-course-id', 'class' => 'form-select']) ?>
                     <?php else: ?>
                         <?= $form->field($model, 'course_id')->input('number', ['min' => 1, 'id' => 'fs-course-id']) ?>
                     <?php endif; ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?php if (!empty($lists['batch'])): ?>
                         <?= $form->field($model, 'batch_id')->dropDownList($lists['batch'], ['prompt' => 'All Batches (Optional)', 'id' => 'fs-batch-id', 'class' => 'form-select']) ?>
                     <?php else: ?>
                         <?= $form->field($model, 'batch_id')->input('number', ['min' => 1, 'placeholder' => 'Optional Batch ID']) ?>
                     <?php endif; ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?php if (!empty($lists['branch'])): ?>
                         <?= $form->field($model, 'branch_id')->dropDownList($lists['branch'], ['prompt' => 'All Branches (Optional)', 'class' => 'form-select']) ?>
                     <?php else: ?>
@@ -124,12 +137,12 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?= $form->field($model, 'status')->dropDownList([1 => 'Active', 0 => 'Inactive'], ['class' => 'form-select']) ?>
                 </div>
             </div>
-
-            <div class="fx-actions-bar">
-                <?= Html::a('Cancel', ['structures'], ['class' => 'btn btn-ghost']) ?>
-                <?= Html::submitButton($model->isNewRecord ? 'Create & Configure Charges' : 'Save Structure', ['class' => 'btn btn-primary']) ?>
-            </div>
-            <?php ActiveForm::end(); ?>
         </div>
     </div>
+
+    <div class="fx-sticky-bar">
+        <?= Html::a('Cancel', ['structures'], ['class' => 'btn btn-ghost']) ?>
+        <?= Html::submitButton($model->isNewRecord ? 'Create & Configure Charges' : 'Save Structure', ['class' => 'btn btn-primary']) ?>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>

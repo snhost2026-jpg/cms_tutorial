@@ -47,15 +47,19 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx-eyebrow { margin-bottom: .25rem; color: var(--fx-brand); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
 .fx-sub { margin: 0; max-width: 46rem; color: var(--fx-muted); font-size: .925rem; }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); }
-.fx-card-body { padding: 1.5rem; }
-.fx-section-head { margin-bottom: 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--fx-line); }
-.fx-section-head h2 { margin: 0 0 .15rem; font-size: 1rem; font-weight: 700; }
-.fx-section-head p { margin: 0; color: var(--fx-muted); font-size: .825rem; }
+.fx-split-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-bottom: 1.75rem; align-items: start; }
+@media (min-width: 992px) { .fx-split-sec { grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: 2rem; } }
+.fx-split-aside { position: sticky; top: 1.25rem; }
+.fx-split-aside h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; color: var(--fx-ink); display: flex; align-items: center; gap: .45rem; }
+.fx-split-aside h2 i { color: var(--fx-brand); }
+.fx-split-aside p { font-size: .84rem; color: var(--fx-muted); margin: 0; line-height: 1.5; }
+.fx-split-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 3px rgba(27,27,58,.05), 0 4px 16px rgba(27,27,58,.03); padding: 1.5rem; }
+.fx-split-card .form-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .35rem; }
+.fx-split-card .form-control, .fx-split-card .form-select { border: 1px solid var(--fx-line); border-radius: 12px; font-size: .88rem; padding: .52rem .8rem; }
+.fx-split-card .form-control:focus, .fx-split-card .form-select:focus { border-color: var(--fx-brand); box-shadow: 0 0 0 3px var(--fx-brand-soft); }
+.fx-sticky-bar { position: sticky; bottom: 1rem; z-index: 20; display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; padding: .9rem 1.25rem; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 8px 24px rgba(27,27,58,.08); }
 .fx-preview { padding: .75rem 1rem; border: 1px solid var(--fx-brand-line); border-radius: 12px; background: var(--fx-brand-soft); color: var(--fx-ink); font-size: .85rem; }
 .fx-subcard { border: 1px solid var(--fx-line); border-radius: 12px; background: #faf9fd; padding: 1rem; margin-top: 1.25rem; }
-.fx-actions-bar { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--fx-line); }
-.fx .form-label { font-size: .825rem; font-weight: 600; color: var(--fx-ink); }
 </style>
 
 <div class="fx">
@@ -72,14 +76,13 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 
-    <div class="fx-card">
-        <div class="fx-card-body">
-            <div class="fx-section-head">
-                <h2>Agreement &amp; Structure Details</h2>
-                <p>Select a student and pricing structure to auto-fill placement and fee totals.</p>
-            </div>
-
-            <?php $form = ActiveForm::begin(['id' => 'fee-enroll-form']); ?>
+    <?php $form = ActiveForm::begin(['id' => 'fee-enroll-form']); ?>
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-user-graduate" aria-hidden="true"></i>Student &amp; Pricing Plan</h2>
+            <p>Select a student and pricing structure to auto-fill course/batch placement and preview fee totals.</p>
+        </div>
+        <div class="fx-split-card">
             <div class="row g-3">
                 <div class="col-md-6">
                     <?php if (!empty($lists['student'])): ?>
@@ -105,7 +108,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="fx-preview" id="acc-structure-preview-body"></div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?php if (!empty($lists['course'])): ?>
                         <?= $form->field($model, 'course_id')->dropDownList($lists['course'], ['prompt' => 'Select Course', 'id' => 'acc-course-id', 'class' => 'form-select']) ?>
                     <?php else: ?>
@@ -113,7 +116,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?php endif; ?>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?php if (!empty($lists['batch'])): ?>
                         <?= $form->field($model, 'batch_id')->dropDownList($lists['batch'], ['prompt' => 'Optional Batch', 'id' => 'acc-batch-id', 'class' => 'form-select']) ?>
                     <?php else: ?>
@@ -121,7 +124,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?php endif; ?>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?php if (!empty($lists['academic_session'])): ?>
                         <?= $form->field($model, 'academic_session_id')->dropDownList($lists['academic_session'], ['id' => 'acc-session-id', 'class' => 'form-select']) ?>
                     <?php else: ?>
@@ -129,10 +132,20 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?php endif; ?>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?= $form->field($model, 'enrollment_date')->input('date') ?>
                 </div>
+            </div>
+        </div>
+    </div>
 
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-calendar-check" aria-hidden="true"></i>Billing &amp; Installments</h2>
+            <p>Choose standard or custom installment scheduling, billing day, and optional first-month demand generation.</p>
+        </div>
+        <div class="fx-split-card">
+            <div class="row g-3">
                 <div class="col-md-4">
                     <?= $form->field($model, 'installment_mode')->dropDownList(StudentFeeAccount::modeOptions(), [
                         'id' => 'acc-installment-mode',
@@ -211,14 +224,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     </label>
                 </div>
             </div>
-
-            <div class="fx-actions-bar">
-                <?= Html::a('Cancel', ['index'], ['class' => 'btn btn-ghost']) ?>
-                <?= Html::submitButton('<i class="fa-solid fa-check me-1" aria-hidden="true"></i> Create Fee Account & Snapshot Demands', ['class' => 'btn btn-primary']) ?>
-            </div>
-            <?php ActiveForm::end(); ?>
         </div>
     </div>
+
+    <div class="fx-sticky-bar">
+        <?= Html::a('Cancel', ['index'], ['class' => 'btn btn-ghost']) ?>
+        <?= Html::submitButton('<i class="fa-solid fa-check me-1" aria-hidden="true"></i> Create Fee Account & Snapshot Demands', ['class' => 'btn btn-primary']) ?>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>
 
 <script>

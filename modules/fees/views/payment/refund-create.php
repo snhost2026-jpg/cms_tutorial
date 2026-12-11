@@ -54,8 +54,18 @@ $refundableAdvance = $paymentInfo ? ($paymentInfo['refundable_advance'] ?? 0.0) 
 .fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
 .fx-sub { margin: 0; color: var(--fx-muted); font-size: .925rem; }
 .fx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); }
-.fx-card-body { padding: 1.5rem; }
+.fx-split-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-bottom: 1.75rem; align-items: start; }
+@media (min-width: 992px) { .fx-split-sec { grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: 2rem; } }
+.fx-split-aside { position: sticky; top: 1.25rem; }
+.fx-split-aside h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; color: var(--fx-ink); display: flex; align-items: center; gap: .45rem; }
+.fx-split-aside h2 i { color: var(--fx-brand); }
+.fx-split-aside p { font-size: .84rem; color: var(--fx-muted); margin: 0; line-height: 1.5; }
+.fx-split-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 3px rgba(27,27,58,.05), 0 4px 16px rgba(27,27,58,.03); padding: 1.5rem; }
+.fx-split-card .form-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .35rem; }
+.fx-split-card .form-control, .fx-split-card .form-select { border: 1px solid var(--fx-line); border-radius: 12px; font-size: .88rem; padding: .52rem .8rem; }
+.fx-split-card .form-control:focus, .fx-split-card .form-select:focus { border-color: var(--fx-brand); box-shadow: 0 0 0 3px var(--fx-brand-soft); }
+.fx-sticky-bar { position: sticky; bottom: 1rem; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .9rem 1.25rem; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 8px 24px rgba(27,27,58,.08); }
+.fx-tbl-wrap { border: 1px solid var(--fx-line); border-radius: 12px; overflow: hidden; }
 .fx-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .75rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
 .fx-tone-info { background: var(--fx-info-soft); color: var(--fx-info-ink); }
 .fx-tone-warn { background: var(--fx-warn-soft); color: var(--fx-warn-ink); }
@@ -65,8 +75,6 @@ $refundableAdvance = $paymentInfo ? ($paymentInfo['refundable_advance'] ?? 0.0) 
 .fx-table tbody tr:last-child td { border-bottom: 0; }
 .fx-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; font-weight: 600; }
 .fx-col-alloc { width: 190px; }
-.fx-actions-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--fx-line); }
-.fx .form-label { font-size: .82rem; font-weight: 600; color: var(--fx-ink); }
 </style>
 
 <div class="fx">
@@ -94,28 +102,37 @@ $refundableAdvance = $paymentInfo ? ($paymentInfo['refundable_advance'] ?? 0.0) 
         </div>
     </div>
 
-    <div class="fx-card">
-        <div class="fx-card-body">
-            <?php $form = ActiveForm::begin(); ?>
-            <div class="row g-3 mb-4">
-                <div class="col-md-3">
+    <?php $form = ActiveForm::begin(); ?>
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Refund Details</h2>
+            <p>Set the refund reference, total amount, payout mode, and reason for reversal.</p>
+        </div>
+        <div class="fx-split-card">
+            <div class="row g-3">
+                <div class="col-md-6">
                     <?= $form->field($refund, 'refund_reference')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?= $form->field($refund, 'refund_amount')->input('number', ['step' => '0.01', 'min' => '0.01', 'max' => number_format($maxRefundable, 2, '.', '')]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?= $form->field($refund, 'refund_mode')->dropDownList(FeeRefund::modeOptions(), ['class' => 'form-select']) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <?= $form->field($refund, 'reason')->textInput(['placeholder' => 'Course withdrawal / excess payment']) ?>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <h2 class="h6 fw-bold mb-1">Refund Allocations (Which Original Fee Allocations Are Reversed)</h2>
-            <p class="small text-muted mb-3">Specify how much of each original payment allocation is being returned. Completed refund allocations restore outstanding liability on active demands.</p>
-
-            <div class="table-responsive" style="border:1px solid var(--fx-line);border-radius:12px;overflow:hidden;">
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-table-list" aria-hidden="true"></i>Allocation Reversal</h2>
+            <p>Specify how much of each original payment allocation is being returned. Completed reversals restore outstanding liability on active demands.</p>
+        </div>
+        <div class="fx-split-card">
+            <div class="table-responsive fx-tbl-wrap">
                 <table class="table table-hover align-middle fx-table">
                     <thead>
                         <tr>
@@ -156,24 +173,24 @@ $refundableAdvance = $paymentInfo ? ($paymentInfo['refundable_advance'] ?? 0.0) 
                     </tbody>
                 </table>
             </div>
-
-            <div class="fx-actions-bar">
-                <?php if ($canApprove): ?>
-                    <div class="form-check">
-                        <input type="checkbox" class="form-check-input" name="complete_immediately" value="1" id="chk-rfd-complete" checked>
-                        <label class="form-check-label small fw-semibold" for="chk-rfd-complete">Approve &amp; mark COMPLETED immediately</label>
-                    </div>
-                <?php else: ?>
-                    <span class="small text-muted">Refund will be submitted as PENDING for approval</span>
-                <?php endif; ?>
-                <div class="d-flex gap-2">
-                    <?= Html::a('Cancel', ['/fees/account/view', 'id' => $payment->student_fee_account_id], ['class' => 'btn btn-ghost']) ?>
-                    <?= Html::submitButton('Submit Refund', ['class' => 'btn btn-danger']) ?>
-                </div>
-            </div>
-            <?php ActiveForm::end(); ?>
         </div>
     </div>
+
+    <div class="fx-sticky-bar">
+        <?php if ($canApprove): ?>
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" name="complete_immediately" value="1" id="chk-rfd-complete" checked>
+                <label class="form-check-label small fw-semibold" for="chk-rfd-complete">Approve &amp; mark COMPLETED immediately</label>
+            </div>
+        <?php else: ?>
+            <span class="small text-muted">Refund will be submitted as PENDING for approval</span>
+        <?php endif; ?>
+        <div class="d-flex gap-2 ms-auto">
+            <?= Html::a('Cancel', ['/fees/account/view', 'id' => $payment->student_fee_account_id], ['class' => 'btn btn-ghost']) ?>
+            <?= Html::submitButton('Submit Refund', ['class' => 'btn btn-danger']) ?>
+        </div>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>
 
 <script>

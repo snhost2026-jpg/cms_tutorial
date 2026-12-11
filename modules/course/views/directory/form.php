@@ -54,18 +54,14 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx .btn-ghost { background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-ink); }
 .fx .btn-ghost:hover { background: var(--fx-brand-soft); border-color: var(--fx-brand-line); color: var(--fx-brand); }
 
-.fx-card {
-    background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 18px; box-shadow: var(--fx-shadow);
-}
-.fx-card-h { padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
-.fx-card-t { font-size: .95rem; font-weight: 700; margin: 0; color: var(--fx-ink); }
-.fx-card-b { padding: 1.25rem; }
-.fx-card-f {
-    display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap;
-    padding: 1rem 1.25rem; border-top: 1px solid var(--fx-line); background: var(--fx-surface-soft);
-    border-radius: 0 0 16px 16px;
-}
+.fx-split-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-bottom: 1.5rem; align-items: start; }
+@media (min-width: 992px) { .fx-split-sec { grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: 2rem; } }
+.fx-split-aside { position: sticky; top: 1.25rem; }
+.fx-split-aside h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; color: var(--fx-ink); display: flex; align-items: center; gap: .45rem; }
+.fx-split-aside h2 i { color: var(--fx-brand); }
+.fx-split-aside p { font-size: .84rem; color: var(--fx-muted); margin: 0; line-height: 1.5; }
+.fx-split-card { background: var(--fx-surface); border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 3px rgba(27,27,58,.05), 0 4px 16px rgba(27,27,58,.03); padding: 1.5rem; }
+.fx-sticky-bar { position: sticky; bottom: 1rem; z-index: 20; display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; padding: .9rem 1.25rem; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 8px 24px rgba(27,27,58,.08); }
 
 .fx .form-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .3rem; }
 .fx .form-control, .fx .form-select {
@@ -90,46 +86,52 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 
-    <div class="fx-card">
-        <div class="fx-card-h">
-            <h5 class="fx-card-t"><?= Html::encode($definition['singular']) ?> Details</h5>
+    <?php $form = ActiveForm::begin(); ?>
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-layer-group" aria-hidden="true"></i><?= Html::encode($definition['singular']) ?> Details</h2>
+            <p>Enter the core fields for this <?= Html::encode(strtolower($definition['singular'])) ?> record. Required fields are validated on save.</p>
         </div>
-        <?php $form = ActiveForm::begin(); ?>
-        <div class="fx-card-b">
-            <?php foreach ($definition['fields'] as $attribute => $field): ?>
-                <?php
-                $input = $form->field($model, $attribute);
-                switch ($field['type']) {
-                    case 'textarea':
-                        echo $input->textarea(['rows' => 4]);
-                        break;
-                    case 'number':
-                        echo $input->input('number', ['step' => $attribute === 'fee_amount' ? '0.01' : '1']);
-                        break;
-                    case 'date':
-                        echo $input->input('date');
-                        break;
-                    case 'checkbox':
-                        echo $input->checkbox();
-                        break;
-                    case 'select':
-                        echo $input->dropDownList($fieldOptions['options'][$attribute] ?? [], [
-                            'prompt' => 'Select ' . $model->getAttributeLabel($attribute),
-                            'options' => $fieldOptions['optionAttributes'][$attribute] ?? [],
-                        ]);
-                        break;
-                    default:
-                        echo $input->textInput();
-                }
-                ?>
-            <?php endforeach; ?>
+        <div class="fx-split-card">
+            <div class="row g-3">
+                <?php foreach ($definition['fields'] as $attribute => $field): ?>
+                    <?php $colClass = in_array($field['type'], ['textarea', 'checkbox'], true) ? 'col-12' : 'col-md-6'; ?>
+                    <div class="<?= $colClass ?>">
+                        <?php
+                        $input = $form->field($model, $attribute);
+                        switch ($field['type']) {
+                            case 'textarea':
+                                echo $input->textarea(['rows' => 4]);
+                                break;
+                            case 'number':
+                                echo $input->input('number', ['step' => $attribute === 'fee_amount' ? '0.01' : '1']);
+                                break;
+                            case 'date':
+                                echo $input->input('date');
+                                break;
+                            case 'checkbox':
+                                echo $input->checkbox();
+                                break;
+                            case 'select':
+                                echo $input->dropDownList($fieldOptions['options'][$attribute] ?? [], [
+                                    'prompt' => 'Select ' . $model->getAttributeLabel($attribute),
+                                    'options' => $fieldOptions['optionAttributes'][$attribute] ?? [],
+                                ]);
+                                break;
+                            default:
+                                echo $input->textInput();
+                        }
+                        ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
         </div>
-        <div class="fx-card-f">
-            <?= Html::a('Cancel', ['records', 'entity' => $entity], ['class' => 'btn btn-ghost']) ?>
-            <?= Html::submitButton($isNewRecord ? 'Create' : 'Save Changes', ['class' => 'btn btn-primary']) ?>
-        </div>
-        <?php ActiveForm::end(); ?>
     </div>
+    <div class="fx-sticky-bar">
+        <?= Html::a('Cancel', ['records', 'entity' => $entity], ['class' => 'btn btn-ghost']) ?>
+        <?= Html::submitButton($isNewRecord ? 'Create ' . Html::encode($definition['singular']) : 'Save Changes', ['class' => 'btn btn-primary']) ?>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>
 
 <?php if ($entity === 'sections'): ?>

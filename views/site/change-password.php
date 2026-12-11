@@ -27,8 +27,6 @@ $this->params['breadcrumbs'][] = $this->title;
     --fx-shadow: 0 1px 2px rgba(27, 27, 58, .04);
     color: var(--fx-ink);
     font-variant-numeric: tabular-nums;
-    max-width: 700px;
-    margin: 0 auto;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
 .fx-head { margin-bottom: 1.25rem; }
@@ -46,18 +44,14 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
 .fx .btn-primary:hover { background: var(--fx-brand-dark); border-color: var(--fx-brand-dark); }
 
-.fx-card {
-    background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 18px; box-shadow: var(--fx-shadow);
-}
-.fx-card-h { padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
-.fx-card-t { font-size: .95rem; font-weight: 700; margin: 0; color: var(--fx-ink); }
-.fx-card-b { padding: 1.25rem; }
-.fx-card-f {
-    display: flex; justify-content: flex-end; gap: .6rem;
-    padding: 1rem 1.25rem; border-top: 1px solid var(--fx-line); background: var(--fx-surface-soft);
-    border-radius: 0 0 18px 18px;
-}
+.fx-split-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-bottom: 1.75rem; align-items: start; }
+@media (min-width: 992px) { .fx-split-sec { grid-template-columns: minmax(220px, 32%) minmax(0, 1fr); gap: 2rem; } }
+.fx-split-aside { position: sticky; top: 1.25rem; }
+.fx-split-aside h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; color: var(--fx-ink); display: flex; align-items: center; gap: .45rem; }
+.fx-split-aside h2 i { color: var(--fx-brand); }
+.fx-split-aside p { font-size: .84rem; color: var(--fx-muted); margin: 0; line-height: 1.5; }
+.fx-split-card { background: var(--fx-surface); border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 3px rgba(27,27,58,.05), 0 4px 16px rgba(27,27,58,.03); padding: 1.5rem; }
+.fx-sticky-bar { position: sticky; bottom: 1rem; z-index: 20; display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; padding: .9rem 1.25rem; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 8px 24px rgba(27,27,58,.08); }
 
 .fx-alert {
     display: flex; align-items: center; gap: .6rem; padding: .75rem 1rem;
@@ -86,15 +80,16 @@ $this->params['breadcrumbs'][] = $this->title;
         <p class="fx-sub">Update your account password to keep your access secure.</p>
     </div>
 
-    <div class="fx-card">
-        <div class="fx-card-h">
-            <h5 class="fx-card-t">Password Credentials</h5>
-        </div>
-        <?php $form = ActiveForm::begin(); ?>
-        <div class="fx-card-b">
-            <?= $form->errorSummary($model) ?>
+    <?php $form = ActiveForm::begin(); ?>
+    <?= $form->errorSummary($model) ?>
 
-            <div class="row">
+    <div class="fx-split-sec">
+        <div class="fx-split-aside">
+            <h2><i class="fa-solid fa-lock" aria-hidden="true"></i>Password Credentials</h2>
+            <p>Verify your current password and enter a new password twice to keep your account secure.</p>
+        </div>
+        <div class="fx-split-card">
+            <div class="row g-3">
                 <div class="col-md-12">
                     <?= $form->field($model, 'current_password')->passwordInput(['maxlength' => true, 'class' => 'form-control']) ?>
                 </div>
@@ -108,9 +103,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
             </div>
         </div>
-        <div class="fx-card-f">
-            <?= Html::submitButton('Update Password', ['class' => 'btn btn-primary']) ?>
-        </div>
-        <?php ActiveForm::end(); ?>
     </div>
+
+    <div class="fx-sticky-bar">
+        <?= Html::submitButton('Update Password', ['class' => 'btn btn-primary']) ?>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>
