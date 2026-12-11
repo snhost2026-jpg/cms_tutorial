@@ -178,6 +178,12 @@ $hasQuickActions = $canAccessStudent || $canAccessFees || $canManageExam || $can
     color-scheme: light;
     --bs-body-bg: #f8f7fc;
     --bs-body-color: #1b1b3a;
+    --bs-emphasis-color: #1b1b3a;
+    --bs-secondary-color: #6b6a80;
+    --bs-border-color: #e8e6f0;
+    --bs-table-color: #1b1b3a;
+    --bs-table-bg: transparent;
+    --bs-table-hover-color: #1b1b3a;
     --fx-ink: #1b1b3a;
     --fx-muted: #6b6a80;
     --fx-line: #e8e6f0;
@@ -258,6 +264,20 @@ body.crm-body .form-control:disabled,
 body.crm-body .form-select:disabled {
     background-color: #f3f2f8;
     color: var(--fx-muted);
+}
+
+body.crm-body .table,
+body.crm-body .fx-table {
+    --bs-table-color: var(--fx-ink);
+    --bs-table-color-state: var(--fx-ink);
+    --bs-table-bg: transparent;
+    --bs-table-hover-color: var(--fx-ink);
+    --bs-table-striped-color: var(--fx-ink);
+    color: var(--fx-ink);
+}
+body.crm-body .table tbody td,
+body.crm-body .fx-table tbody td {
+    color: var(--fx-ink);
 }
 
 .crm-skip {
