@@ -161,20 +161,34 @@ $hasQuickActions = $canAccessStudent || $canAccessFees || $canManageExam || $can
 
 <style>
 :root {
-    --crm-primary: #5b3fd9;
-    --crm-primary-dark: #4a31b8;
-    --crm-primary-soft: #f1eeff;
-    --crm-bg: #f8f7fc;
-    --crm-card: #ffffff;
-    --crm-text: #1b1b3a;
-    --crm-muted: #6b6a80;
-    --crm-border: #e8e6f0;
-    --crm-sidebar: #ffffff;
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-bg: #f8f7fc;
+    --fx-surface: #ffffff;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    --fx-ok: #0e9f6e;   --fx-ok-soft: #e6f7ef;   --fx-ok-ink: #046c4e;
+    --fx-warn: #d97706; --fx-warn-soft: #fef3e2; --fx-warn-ink: #92400e;
+    --fx-bad: #e11d48;  --fx-bad-soft: #ffe9ee;  --fx-bad-ink: #9f1239;
+    --fx-info: #0284c7; --fx-info-soft: #e6f4fb; --fx-info-ink: #075985;
+    --fx-shadow: 0 1px 2px rgba(27, 27, 58, .04);
+    --crm-primary: var(--fx-brand);
+    --crm-primary-dark: var(--fx-brand-dark);
+    --crm-primary-soft: var(--fx-brand-soft);
+    --crm-bg: var(--fx-bg);
+    --crm-card: var(--fx-surface);
+    --crm-text: var(--fx-ink);
+    --crm-muted: var(--fx-muted);
+    --crm-border: var(--fx-line);
+    --crm-sidebar: var(--fx-surface);
     --crm-sidebar-soft: #f3f1fb;
     --crm-sidebar-text: #343354;
-    --crm-sidebar-muted: #6b6a80;
-    --crm-shadow: 0 1px 2px rgba(27, 27, 58, 0.04);
-    --crm-radius: 16px;
+    --crm-sidebar-muted: var(--fx-muted);
+    --crm-shadow: var(--fx-shadow);
+    --crm-radius: 18px;
     --sidebar-width: 268px;
 }
 
@@ -191,7 +205,9 @@ body.crm-body {
     padding: 0;
     background: var(--crm-bg);
     color: var(--crm-text);
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: .95rem;
+    line-height: 1.6;
     overflow-x: hidden;
 }
 
@@ -256,7 +272,7 @@ body.crm-body *:focus-visible {
     height: 40px;
     background: var(--crm-primary-soft);
     border: 1px solid #e2dcff;
-    border-radius: 10px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -288,7 +304,7 @@ body.crm-body *:focus-visible {
 .crm-menu .nav-item > .nav-link,
 .crm-menu .nav-item > a.nav-link {
     color: var(--crm-sidebar-text);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 9px 12px;
     font-size: 13.5px;
     font-weight: 500;
@@ -329,7 +345,7 @@ body.crm-body *:focus-visible {
     background: transparent;
     border: 0;
     color: var(--crm-sidebar-text);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 9px 12px;
     font-size: 13.5px;
     font-weight: 500;
@@ -433,7 +449,7 @@ body.crm-body *:focus-visible {
 .crm-top-btn {
     border: 1px solid var(--crm-border);
     background: #fff;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 7px 12px;
     color: var(--crm-text);
     font-size: 13px;
@@ -505,6 +521,13 @@ body.crm-body *:focus-visible {
     margin: 0 auto;
     padding: 24px 16px 40px;
 }
+.crm-public-logo { height: 34px; width: auto; }
+.crm-public-name { color: var(--crm-text); font-weight: 700; }
+.crm-user-ico { color: var(--crm-primary); }
+.crm-topbar-right .dropdown-menu { border-radius: 14px; border: 1px solid var(--crm-border); box-shadow: 0 10px 26px rgba(27, 27, 58, .08); }
+@media (prefers-reduced-motion: reduce) {
+    .crm-sidebar, .crm-sidebar-backdrop, .crm-menu .nav-link, .crm-group-btn, .crm-group-btn .crm-g-caret { transition: none !important; }
+}
 
 /* MOBILE TOGGLE */
 .crm-mobile-toggle {
@@ -557,10 +580,13 @@ body.crm-body *:focus-visible {
 
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
-<html lang="<?= Yii::$app->language ?>">
+<html lang="en">
 <head>
     <meta charset="<?= Yii::$app->charset ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <?php $this->registerCsrfMetaTags() ?>
     <title><?= Html::encode($this->title ?: Yii::$app->name) ?></title>
     <?php $this->head() ?>
@@ -574,8 +600,8 @@ body.crm-body *:focus-visible {
     <header class="crm-public-bar">
         <div class="crm-public-in">
             <div class="d-flex align-items-center gap-2">
-                <img src="<?= Html::encode($companyLogo) ?>" alt="<?= Html::encode(Yii::$app->name) ?> logo" style="height:34px;width:auto;" onerror="this.style.display='none'">
-                <span class="fw-bold" style="color:var(--crm-text);"><?= Html::encode(Yii::$app->name) ?></span>
+                <img src="<?= Html::encode($companyLogo) ?>" alt="<?= Html::encode(Yii::$app->name) ?> logo" class="crm-public-logo" onerror="this.style.display='none'">
+                <span class="crm-public-name"><?= Html::encode(Yii::$app->name) ?></span>
             </div>
             <div class="d-flex align-items-center gap-2">
                 <?= Html::a('Admission Enquiry', ['/admission/enquiry/public'], ['class' => 'crm-top-btn']) ?>
@@ -615,7 +641,7 @@ body.crm-body *:focus-visible {
             <a class="nav-link <?= isMenuActive(['/site/index', '']) ?>"
                <?= isMenuActive(['/site/index', '']) ? 'aria-current="page"' : '' ?>
                href="<?= Url::to(['/site/index']) ?>">
-                <i class="fa-solid fa-house" aria-hidden="true"></i> Dashboard
+                <i class="fa-solid fa-house" aria-hidden="true"></i> Home
             </a>
             <?php if ($canAccessStudent): ?>
                 <?php $stuDashActive = isMenuActive(['/site/student-dashboard', '/site/student-profile', '/site/my-receipt']); ?>
@@ -957,7 +983,7 @@ body.crm-body *:focus-visible {
                 <div class="dropdown crm-user-area">
                     <?php if (!Yii::$app->user->isGuest): ?>
                         <a href="#" class="dropdown-toggle crm-top-btn" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa-solid fa-circle-user" style="color:var(--crm-primary)" aria-hidden="true"></i>
+                            <i class="fa-solid fa-circle-user crm-user-ico" aria-hidden="true"></i>
                             <span><?= Html::encode(Yii::$app->user->identity->username ?? 'Account') ?></span>
                         </a>
 
