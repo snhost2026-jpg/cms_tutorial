@@ -529,6 +529,150 @@ body.crm-body *:focus-visible {
     .crm-sidebar, .crm-sidebar-backdrop, .crm-menu .nav-link, .crm-group-btn, .crm-group-btn .crm-g-caret { transition: none !important; }
 }
 
+/* DARK MODE TOKENS & SURFACE OVERRIDES */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --fx-ink: #eef0ff;
+    --fx-muted: #9c9bb8;
+    --fx-line: #2a2c48;
+    --fx-bg: #0f101d;
+    --fx-surface: #17182b;
+    --fx-surface-soft: #1e2038;
+    --fx-brand: #7c63f2;
+    --fx-brand-dark: #6a4ee8;
+    --fx-brand-soft: rgba(124, 99, 242, .16);
+    --fx-brand-line: rgba(124, 99, 242, .35);
+    --fx-ok: #10b981;   --fx-ok-soft: rgba(16, 185, 129, .16);   --fx-ok-ink: #34d399;
+    --fx-warn: #f59e0b; --fx-warn-soft: rgba(245, 158, 11, .16); --fx-warn-ink: #fbbf24;
+    --fx-bad: #f43f5e;  --fx-bad-soft: rgba(244, 63, 94, .18);   --fx-bad-ink: #fb7185;
+    --fx-info: #38bdf8; --fx-info-soft: rgba(56, 189, 248, .16); --fx-info-ink: #38bdf8;
+    --fx-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 4px 16px rgba(0, 0, 0, .22);
+    --crm-sidebar-soft: rgba(124, 99, 242, .14);
+    --crm-sidebar-text: #d7d6ee;
+}
+:root[data-theme="dark"] .crm-top-btn,
+:root[data-theme="dark"] .crm-mobile-toggle {
+    background: var(--fx-surface-soft);
+    border-color: var(--fx-line);
+    color: var(--fx-ink);
+}
+:root[data-theme="dark"] .crm-top-btn:hover {
+    background: var(--fx-brand-soft);
+    border-color: var(--fx-brand-line);
+    color: var(--fx-ink);
+}
+:root[data-theme="dark"] .crm-top-btn-pri {
+    background: var(--fx-brand);
+    border-color: var(--fx-brand);
+    color: #fff;
+}
+:root[data-theme="dark"] .crm-topbar-right .dropdown-menu {
+    background: var(--fx-surface);
+    border-color: var(--fx-line);
+}
+:root[data-theme="dark"] .fx,
+:root[data-theme="dark"] .fx-err {
+    --fx-ink: #eef0ff;
+    --fx-muted: #9c9bb8;
+    --fx-line: #2a2c48;
+    --fx-surface: #17182b;
+    --fx-surface-soft: #1e2038;
+    --fx-brand: #7c63f2;
+    --fx-brand-dark: #6a4ee8;
+    --fx-brand-soft: rgba(124, 99, 242, .16);
+    --fx-brand-line: rgba(124, 99, 242, .35);
+    --fx-ok-soft: rgba(16, 185, 129, .16);   --fx-ok-ink: #34d399;
+    --fx-warn-soft: rgba(245, 158, 11, .16); --fx-warn-ink: #fbbf24;
+    --fx-bad-soft: rgba(244, 63, 94, .18);   --fx-bad-ink: #fb7185;
+    --fx-info-soft: rgba(56, 189, 248, .16); --fx-info-ink: #38bdf8;
+    --fx-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 4px 16px rgba(0, 0, 0, .22);
+    color: var(--fx-ink);
+}
+:root[data-theme="dark"] .fx-card,
+:root[data-theme="dark"] .fx-split-card,
+:root[data-theme="dark"] .fx-err-card {
+    background: var(--fx-surface) !important;
+    border-color: var(--fx-line) !important;
+    color: var(--fx-ink);
+}
+:root[data-theme="dark"] .fx-sticky-bar {
+    background: rgba(23, 24, 43, .92) !important;
+    border-color: var(--fx-line) !important;
+}
+:root[data-theme="dark"] .fx-toolbar,
+:root[data-theme="dark"] .fx-card-f,
+:root[data-theme="dark"] .fx-subcard,
+:root[data-theme="dark"] .fx-meta-box,
+:root[data-theme="dark"] .fx-summary,
+:root[data-theme="dark"] .fx-table thead th,
+:root[data-theme="dark"] .fx-table thead tr.filters td,
+:root[data-theme="dark"] .fx-table tfoot th {
+    background: var(--fx-surface-soft) !important;
+    border-color: var(--fx-line) !important;
+    color: var(--fx-ink);
+}
+:root[data-theme="dark"] .fx-table tbody td {
+    border-color: var(--fx-line) !important;
+    color: var(--fx-ink);
+}
+:root[data-theme="dark"] .fx .btn-ghost,
+:root[data-theme="dark"] .fx .page-link,
+:root[data-theme="dark"] .fx .form-control,
+:root[data-theme="dark"] .fx .form-select {
+    background-color: var(--fx-surface-soft) !important;
+    border-color: var(--fx-line) !important;
+    color: var(--fx-ink) !important;
+}
+:root[data-theme="dark"] .fx .btn-ghost:hover {
+    background-color: var(--fx-brand-soft) !important;
+    border-color: var(--fx-brand-line) !important;
+    color: var(--fx-ink) !important;
+}
+:root[data-theme="dark"] .fx-tone-neutral,
+:root[data-theme="dark"] .hx-pill {
+    background: var(--fx-surface-soft) !important;
+    color: var(--fx-muted) !important;
+}
+:root[data-theme="dark"] .dx {
+    --dx-ink: #eef0ff; --dx-sub: #9c9bb8; --dx-line: #2a2c48; --dx-soft: #1e2038;
+    --dx-pri: #7c63f2; --dx-pri-d: #6a4ee8; --dx-pri-s: rgba(124, 99, 242, .16);
+    --dx-ok-s: rgba(16, 185, 129, .16); --dx-warn-s: rgba(245, 158, 11, .16);
+    --dx-bad-s: rgba(244, 63, 94, .18); --dx-sky-s: rgba(56, 189, 248, .16);
+    --dx-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 4px 16px rgba(0, 0, 0, .22);
+    color: var(--dx-ink);
+}
+:root[data-theme="dark"] .dx-card,
+:root[data-theme="dark"] .dx-donut > div { background: var(--fx-surface) !important; border-color: var(--fx-line) !important; }
+:root[data-theme="dark"] .dx-tbl th,
+:root[data-theme="dark"] .dx-tbl tbody tr:hover td,
+:root[data-theme="dark"] .dx-arow:hover { background: var(--fx-surface-soft) !important; }
+:root[data-theme="dark"] .hx {
+    --hx-ink: #eef0ff; --hx-sub: #9c9bb8; --hx-line: #2a2c48; --hx-soft: #1e2038;
+    --hx-pri: #7c63f2; --hx-pri-d: #6a4ee8; --hx-pri-s: rgba(124, 99, 242, .16);
+    --hx-ok-s: rgba(16, 185, 129, .16); --hx-warn-s: rgba(245, 158, 11, .16);
+    --hx-bad-s: rgba(244, 63, 94, .18); --hx-sky-s: rgba(56, 189, 248, .16);
+    --hx-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 4px 16px rgba(0, 0, 0, .22);
+    color: var(--hx-ink);
+}
+:root[data-theme="dark"] .hx-top,
+:root[data-theme="dark"] .hx-kpi,
+:root[data-theme="dark"] .hx-panel,
+:root[data-theme="dark"] .hx-item,
+:root[data-theme="dark"] .hx-ring::after { background: var(--fx-surface) !important; border-color: var(--fx-line) !important; }
+:root[data-theme="dark"] .hx-btn,
+:root[data-theme="dark"] .hx-ib,
+:root[data-theme="dark"] .hx-split div,
+:root[data-theme="dark"] .hx-tbl tbody tr:hover td { background: var(--fx-surface-soft) !important; border-color: var(--fx-line) !important; color: var(--fx-ink); }
+:root[data-theme="dark"] .hx-btn-pri { background: var(--hx-pri) !important; border-color: var(--hx-pri) !important; color: #fff !important; }
+:root[data-theme="dark"] .fx-flash-success { background: var(--fx-ok-soft); border-color: rgba(16,185,129,.35); color: var(--fx-ok-ink); }
+:root[data-theme="dark"] .fx-flash-danger  { background: var(--fx-bad-soft); border-color: rgba(244,63,94,.35); color: var(--fx-bad-ink); }
+:root[data-theme="dark"] .fx-flash-warning { background: var(--fx-warn-soft); border-color: rgba(245,158,11,.35); color: var(--fx-warn-ink); }
+:root[data-theme="dark"] .fx-flash-info    { background: var(--fx-info-soft); border-color: rgba(56,189,248,.35); color: var(--fx-info-ink); }
+@media print {
+    :root[data-theme="dark"] body.crm-body { background: #fff !important; color: #1b1b3a !important; }
+    :root[data-theme="dark"] .fx, :root[data-theme="dark"] .fx-card { background: #fff !important; color: #1b1b3a !important; }
+}
+
 /* MOBILE TOGGLE */
 .crm-mobile-toggle {
     width: 38px;
@@ -587,6 +731,9 @@ body.crm-body *:focus-visible {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+    (function(){try{var t=localStorage.getItem('scholar_theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);}catch(e){}})();
+    </script>
     <?php $this->registerCsrfMetaTags() ?>
     <title><?= Html::encode($this->title ?: Yii::$app->name) ?></title>
     <?php $this->head() ?>
@@ -604,6 +751,9 @@ body.crm-body *:focus-visible {
                 <span class="crm-public-name"><?= Html::encode(Yii::$app->name) ?></span>
             </div>
             <div class="d-flex align-items-center gap-2">
+                <button type="button" class="crm-top-btn crm-theme-btn" id="crmThemeTogglePublic" aria-label="Toggle light or dark mode" title="Toggle theme">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                </button>
                 <?= Html::a('Admission Enquiry', ['/admission/enquiry/public'], ['class' => 'crm-top-btn']) ?>
                 <?= Html::a('<i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Login', ['/site/login'], ['class' => 'crm-top-btn crm-top-btn-pri']) ?>
             </div>
@@ -952,6 +1102,9 @@ body.crm-body *:focus-visible {
             </div>
 
             <div class="crm-topbar-right">
+                <button type="button" class="crm-top-btn crm-theme-btn" id="crmThemeToggle" aria-label="Toggle light or dark mode" title="Toggle theme">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                </button>
                 <?php if ($hasQuickActions): ?>
                     <div class="dropdown">
                         <button type="button" class="crm-top-btn crm-top-btn-pri dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
@@ -1073,6 +1226,29 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.innerWidth >= 992) {
             closeSidebar();
         }
+    });
+
+    function syncThemeButtons(theme) {
+        document.querySelectorAll('.crm-theme-btn').forEach(function (btn) {
+            var ico = btn.querySelector('i');
+            if (ico) {
+                ico.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            }
+            btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        });
+    }
+
+    var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    syncThemeButtons(currentTheme);
+
+    document.querySelectorAll('.crm-theme-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var next = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            document.documentElement.setAttribute('data-bs-theme', next);
+            try { localStorage.setItem('scholar_theme', next); } catch (e) {}
+            syncThemeButtons(next);
+        });
     });
 });
 </script>
