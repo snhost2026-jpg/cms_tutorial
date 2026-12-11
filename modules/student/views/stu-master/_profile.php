@@ -43,7 +43,7 @@ $val = static function ($v): string {
     font-variant-numeric: tabular-nums;
 }
 .fx-prof *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx-prof .fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
+.fx-prof .fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
 .fx-prof-top { padding: 1.5rem 1.25rem; text-align: center; border-bottom: 1px solid var(--fx-line); background: #faf9fd; }
 .fx-prof-img { width: 92px; height: 92px; border-radius: 999px; object-fit: cover; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(27, 27, 58, .1); display: block; margin: 0 auto .85rem; }
 .fx-prof-avatar { width: 92px; height: 92px; border-radius: 999px; margin: 0 auto .85rem; display: flex; align-items: center; justify-content: center; background: var(--fx-brand); color: #fff; font-size: 2rem; font-weight: 700; }

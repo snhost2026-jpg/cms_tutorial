@@ -36,7 +36,7 @@ $flashIcons = [
     font-variant-numeric: tabular-nums;
 }
 .fx-view-wrap *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx-view-wrap .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx-view-wrap .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
 .fx-view-wrap .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
     --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
