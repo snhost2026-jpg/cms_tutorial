@@ -14,37 +14,86 @@ use yii\helpers\Html;
 $this->title = 'All Timetable Entries';
 $this->params['breadcrumbs'][] = ['label' => 'Weekly Timetable', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$flashIcons = [
+    'success' => 'fa-circle-check',
+    'danger' => 'fa-circle-exclamation',
+    'warning' => 'fa-triangle-exclamation',
+    'info' => 'fa-circle-info',
+];
 ?>
 
-<div class="timetable-list-page">
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<style>
+.fx {
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    --fx-ok-soft: #e6f7ef; --fx-ok-ink: #046c4e;
+    color: var(--fx-ink);
+    font-variant-numeric: tabular-nums;
+}
+.fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .65rem; }
+.fx .btn-primary {
+    --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
+    --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
+    box-shadow: 0 1px 2px rgba(27, 27, 58, .12);
+}
+.fx .btn-ghost {
+    --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
+    --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
+}
+.fx-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.fx-eyebrow { margin-bottom: .25rem; color: var(--fx-brand); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
+.fx-sub { margin: 0; color: var(--fx-muted); font-size: .925rem; }
+.fx-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
+.fx-summary { padding: .85rem 1.25rem; border-bottom: 1px solid var(--fx-line); color: var(--fx-muted); font-size: .825rem; }
+.fx-table { margin: 0; --bs-table-bg: transparent; --bs-table-hover-bg: var(--fx-brand-soft); }
+.fx-table thead th { padding: .7rem .85rem; border-bottom: 1px solid var(--fx-line); background: var(--fx-surface-soft, #f8f7fc); color: var(--fx-muted); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.fx-table thead th a { color: inherit; text-decoration: none; }
+.fx-table tbody td { padding: .85rem; border-bottom: 1px solid var(--fx-line); font-size: .85rem; }
+.fx-table tbody tr:last-child td { border-bottom: 0; }
+.fx-table th:first-child, .fx-table td:first-child { padding-left: 1.25rem; }
+.fx-table th:last-child, .fx-table td:last-child { padding-right: 1.25rem; }
+.fx-pill { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.fx-tone-ok { background: var(--fx-ok-soft); color: var(--fx-ok-ink); }
+.fx-tone-brand { background: var(--fx-brand-soft); color: var(--fx-brand); }
+.fx-tone-neutral { background: #f3f2f8; color: var(--fx-muted); }
+.fx .pagination { margin: 0; padding: .85rem 1.25rem; border-top: 1px solid var(--fx-line); gap: .25rem; }
+.fx .page-link { border-radius: 8px; border-color: var(--fx-line); color: var(--fx-ink); font-size: .825rem; font-weight: 600; }
+.fx .page-item.active .page-link { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
+</style>
+
+<div class="fx timetable-list-page">
+    <div class="fx-head">
         <div>
-            <h2 class="fw-bold mb-1"><?= Html::encode($this->title) ?></h2>
-            <p class="text-muted mb-0">Search, filter, activate/deactivate, or edit individual coaching timetable records.</p>
+            <div class="fx-eyebrow">Timetable · Directory</div>
+            <h1 class="fx-title"><?= Html::encode($this->title) ?></h1>
+            <p class="fx-sub">Search, filter, activate/deactivate, or edit individual coaching timetable records.</p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <?= Html::a('<i class="fa-solid fa-calendar-days me-1"></i> Weekly Grid View', ['index'], ['class' => 'btn btn-outline-primary']) ?>
+        <div class="fx-actions">
+            <?= Html::a('<i class="fa-solid fa-calendar-days me-1" aria-hidden="true"></i> Weekly Grid View', ['index'], ['class' => 'btn btn-ghost']) ?>
             <?php if ($canManage): ?>
-                <?= Html::a('<i class="fa-solid fa-calendar-week me-1"></i> Weekly Builder', ['builder'], ['class' => 'btn btn-outline-secondary']) ?>
-                <?= Html::a('<i class="fa-solid fa-plus me-1"></i> Add Slot', ['create'], ['class' => 'btn btn-primary']) ?>
+                <?= Html::a('<i class="fa-solid fa-calendar-week me-1" aria-hidden="true"></i> Weekly Builder', ['builder'], ['class' => 'btn btn-ghost']) ?>
+                <?= Html::a('<i class="fa-solid fa-plus me-1" aria-hidden="true"></i> Add Slot', ['create'], ['class' => 'btn btn-primary']) ?>
             <?php endif; ?>
         </div>
     </div>
 
-    <?php foreach (Yii::$app->session->getAllFlashes() as $type => $message): ?>
-        <div class="alert alert-<?= $type === 'error' ? 'danger' : Html::encode($type) ?> alert-dismissible fade show shadow-sm" role="alert">
-            <?= Html::encode($message) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endforeach; ?>
-
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+<div class="fx-card">
         <div class="table-responsive">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
                 'filterModel' => $searchModel,
-                'tableOptions' => ['class' => 'table table-hover align-middle mb-0'],
-                'summaryOptions' => ['class' => 'p-3 text-muted small border-bottom mb-0'],
+                'tableOptions' => ['class' => 'table table-hover align-middle fx-table'],
+                'summaryOptions' => ['class' => 'fx-summary'],
                 'columns' => [
                     [
                         'attribute' => 'day_of_week',
@@ -98,8 +147,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'filter' => CoachingTimetable::classTypeOptions(),
                         'format' => 'raw',
                         'value' => static function (CoachingTimetable $m): string {
-                            $meta = CoachingTimetable::classTypeMeta($m->class_type);
-                            return '<span class="badge border ' . $meta['badge'] . '">' . Html::encode($m->class_type) . '</span>';
+                            return '<span class="fx-pill fx-tone-brand">' . Html::encode($m->class_type) . '</span>';
                         },
                     ],
                     [
@@ -118,41 +166,45 @@ $this->params['breadcrumbs'][] = $this->title;
                         'format' => 'raw',
                         'value' => static function (CoachingTimetable $m): string {
                             return (int) $m->status === CoachingTimetable::STATUS_ACTIVE
-                                ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>'
-                                : '<span class="badge bg-secondary-subtle text-secondary border">Inactive</span>';
+                                ? '<span class="fx-pill fx-tone-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Active</span>'
+                                : '<span class="fx-pill fx-tone-neutral">Inactive</span>';
                         },
                     ],
                     [
                         'header' => 'Actions',
-                        'headerOptions' => ['class' => 'text-end pe-3'],
-                        'contentOptions' => ['class' => 'text-end pe-3 text-nowrap'],
+                        'headerOptions' => ['class' => 'text-end'],
+                        'contentOptions' => ['class' => 'text-end text-nowrap'],
                         'format' => 'raw',
                         'value' => static function (CoachingTimetable $m) use ($canManage): string {
                             $btns = [
-                                Html::a('<i class="fa-regular fa-eye"></i>', ['view', 'id' => $m->id], [
-                                    'class' => 'btn btn-sm btn-outline-secondary',
+                                Html::a('<i class="fa-regular fa-eye" aria-hidden="true"></i>', ['view', 'id' => $m->id], [
+                                    'class' => 'btn btn-sm btn-ghost',
                                     'title' => 'View',
+                                    'aria-label' => 'View timetable slot',
                                 ]),
                             ];
                             if ($canManage) {
-                                $btns[] = Html::a('<i class="fa-solid fa-pen"></i>', ['update', 'id' => $m->id], [
-                                    'class' => 'btn btn-sm btn-outline-primary',
+                                $btns[] = Html::a('<i class="fa-solid fa-pen" aria-hidden="true"></i>', ['update', 'id' => $m->id], [
+                                    'class' => 'btn btn-sm btn-ghost',
                                     'title' => 'Update',
+                                    'aria-label' => 'Edit timetable slot',
                                 ]);
                                 $btns[] = Html::a(
                                     (int) $m->status === CoachingTimetable::STATUS_ACTIVE
-                                        ? '<i class="fa-solid fa-pause"></i>'
-                                        : '<i class="fa-solid fa-play"></i>',
+                                        ? '<i class="fa-solid fa-pause" aria-hidden="true"></i>'
+                                        : '<i class="fa-solid fa-play" aria-hidden="true"></i>',
                                     ['toggle-status', 'id' => $m->id],
                                     [
-                                        'class' => 'btn btn-sm btn-outline-warning',
+                                        'class' => 'btn btn-sm btn-ghost',
                                         'title' => (int) $m->status === CoachingTimetable::STATUS_ACTIVE ? 'Deactivate' : 'Activate',
+                                        'aria-label' => (int) $m->status === CoachingTimetable::STATUS_ACTIVE ? 'Deactivate slot' : 'Activate slot',
                                         'data-method' => 'post',
                                     ]
                                 );
-                                $btns[] = Html::a('<i class="fa-solid fa-trash-can"></i>', ['delete', 'id' => $m->id], [
-                                    'class' => 'btn btn-sm btn-outline-danger',
+                                $btns[] = Html::a('<i class="fa-solid fa-trash-can" aria-hidden="true"></i>', ['delete', 'id' => $m->id], [
+                                    'class' => 'btn btn-sm btn-ghost text-danger',
                                     'title' => 'Delete',
+                                    'aria-label' => 'Delete timetable slot',
                                     'data-confirm' => 'Delete this timetable slot?',
                                     'data-method' => 'post',
                                 ]);

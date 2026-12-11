@@ -24,21 +24,23 @@ $empty = static fn(string $icon, string $text): string =>
 ?>
 
 <style>
-.hx{--hx-pri:#4f46e5;--hx-pri-d:#4338ca;--hx-pri-s:#eef2ff;--hx-ink:#0f172a;--hx-sub:#64748b;--hx-line:#e6eaf2;--hx-ok:#059669;--hx-ok-s:#ecfdf5;--hx-warn:#d97706;--hx-warn-s:#fffbeb;--hx-bad:#dc2626;--hx-bad-s:#fef2f2;--hx-sky:#0284c7;--hx-sky-s:#f0f9ff;--hx-r:18px;color:var(--hx-ink);font-feature-settings:"tnum" 1}
+.hx{--hx-pri:#5b3fd9;--hx-pri-d:#4a31b8;--hx-pri-s:#f1eeff;--hx-ink:#1b1b3a;--hx-sub:#6b6a80;--hx-line:#e8e6f0;--hx-soft:#f8f7fc;--hx-ok:#0e9f6e;--hx-ok-s:#e6f7ef;--hx-warn:#d97706;--hx-warn-s:#fef3e2;--hx-bad:#e11d48;--hx-bad-s:#ffe9ee;--hx-sky:#0284c7;--hx-sky-s:#e6f4fb;--hx-r:16px;--hx-shadow:0 1px 3px rgba(27,27,58,.05),0 4px 16px rgba(27,27,58,.03);color:var(--hx-ink);font-feature-settings:"tnum" 1}
 .hx *{box-sizing:border-box}
 .hx a{text-decoration:none}
-.hx-top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 18px;margin-bottom:22px}
-.hx-av{width:62px;height:62px;border-radius:19px;flex-shrink:0;object-fit:cover;display:grid;place-items:center;color:#fff;font-weight:700;font-size:25px;background:linear-gradient(135deg,#4f46e5,#8b5cf6);box-shadow:0 10px 22px rgba(79,70,229,.30)}
-.hx-hello{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--hx-sub)}
-.hx-name{font-size:25px;font-weight:700;letter-spacing:-.02em;margin:2px 0 0;line-height:1.2}
-.hx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:6px;font-size:13px;color:var(--hx-sub)}
-.hx-meta i{margin-right:6px;opacity:.7}
+.hx *:focus-visible{outline:2px solid var(--hx-pri);outline-offset:2px}
+.hx-top{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;margin-bottom:20px;padding:22px 24px;background:#fff;border:1px solid var(--hx-line);border-radius:var(--hx-r);box-shadow:var(--hx-shadow)}
+.hx-top::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--hx-pri),#8b5cf6,#0284c7)}
+.hx-av{width:64px;height:64px;border-radius:18px;flex-shrink:0;object-fit:cover;display:grid;place-items:center;color:#fff;font-weight:700;font-size:25px;background:linear-gradient(135deg,#5b3fd9,#8b5cf6);box-shadow:0 8px 20px rgba(91,63,217,.26)}
+.hx-hello{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hx-pri)}
+.hx-name{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:3px 0 0;line-height:1.2}
+.hx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--hx-sub)}
+.hx-meta i{margin-right:6px;opacity:.72}
 .hx-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
-.hx-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--hx-ink);background:#fff;border:1px solid var(--hx-line);transition:all .18s ease;cursor:pointer}
-.hx-btn:hover{color:var(--hx-pri);border-color:#c7d2fe;transform:translateY(-1px);box-shadow:0 6px 14px rgba(79,70,229,.10)}
-.hx-btn-pri{color:#fff;background:var(--hx-pri);border-color:var(--hx-pri);box-shadow:0 8px 18px rgba(79,70,229,.28)}
+.hx-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--hx-ink);background:#fff;border:1px solid var(--hx-line);transition:all .18s ease;cursor:pointer}
+.hx-btn:hover{color:var(--hx-pri);background:var(--hx-pri-s);border-color:#d9d2ff;transform:translateY(-1px)}
+.hx-btn-pri{color:#fff;background:var(--hx-pri);border-color:var(--hx-pri);box-shadow:0 4px 12px rgba(91,63,217,.24)}
 .hx-btn-pri:hover{color:#fff;background:var(--hx-pri-d);border-color:var(--hx-pri-d)}
-.hx-btn-sm{padding:5px 12px;border-radius:10px;font-size:12.5px}
+.hx-btn-sm{padding:5px 12px;border-radius:8px;font-size:12.5px}
 .hx-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#f1f5f9;color:#475569;white-space:nowrap}
 .hx-pill.ok{background:var(--hx-ok-s);color:var(--hx-ok)}
 .hx-pill.warn{background:var(--hx-warn-s);color:var(--hx-warn)}
@@ -47,34 +49,36 @@ $empty = static fn(string $icon, string $text): string =>
 .hx-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
 
 .hx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-bottom:20px}
-.hx-kpi{display:flex;align-items:center;gap:14px;padding:18px;background:#fff;border:1px solid var(--hx-line);border-radius:var(--hx-r);color:inherit;transition:all .2s ease}
-a.hx-kpi:hover{color:inherit;transform:translateY(-2px);box-shadow:0 12px 26px rgba(15,23,42,.08)}
-.hx-ico{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;font-size:18px}
+.hx-kpi{display:flex;align-items:center;gap:14px;padding:18px;background:#fff;border:1px solid var(--hx-line);border-radius:var(--hx-r);box-shadow:var(--hx-shadow);color:inherit;transition:all .2s ease}
+a.hx-kpi:hover{color:inherit;transform:translateY(-2px);border-color:#d9d2ff;box-shadow:0 12px 26px rgba(27,27,58,.08)}
+.hx-kpi-arrow{margin-left:auto;color:var(--hx-sub);font-size:12px;opacity:.45;transition:all .18s ease}
+a.hx-kpi:hover .hx-kpi-arrow{opacity:1;color:var(--hx-pri);transform:translateX(2px)}
+.hx-ico{width:46px;height:46px;border-radius:13px;flex-shrink:0;display:grid;place-items:center;font-size:18px}
 .hx-ico.indigo{background:var(--hx-pri-s);color:var(--hx-pri)}
 .hx-ico.green{background:var(--hx-ok-s);color:var(--hx-ok)}
 .hx-ico.amber{background:var(--hx-warn-s);color:var(--hx-warn)}
 .hx-ico.rose{background:var(--hx-bad-s);color:var(--hx-bad)}
 .hx-ico.sky{background:var(--hx-sky-s);color:var(--hx-sky)}
 .hx-kv{font-size:27px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.hx-kl{margin-top:6px;font-size:12.5px;color:var(--hx-sub);line-height:1.3}
+.hx-kl{margin-top:6px;font-size:12.5px;color:var(--hx-sub);line-height:1.3;font-weight:500}
 .hx-ring{--p:0;--c:var(--hx-ok);width:54px;height:54px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#eceff6 0)}
 .hx-ring::after{content:attr(data-v);width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:700}
 
 .hx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
 @media(min-width:1100px){.hx-grid{grid-template-columns:minmax(0,1fr) 348px}}
 .hx-side{display:flex;flex-direction:column;gap:20px}
-.hx-panel{background:#fff;border:1px solid var(--hx-line);border-radius:var(--hx-r);overflow:hidden}
+.hx-panel{background:#fff;border:1px solid var(--hx-line);border-radius:var(--hx-r);box-shadow:var(--hx-shadow);overflow:hidden}
 .hx-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px 0}
 .hx-pt{font-size:15px;font-weight:700;margin:0}
 .hx-ps{font-size:12px;color:var(--hx-sub)}
 .hx-pb{padding:18px 20px 20px}
-.hx-tabs{display:flex;flex-wrap:nowrap;gap:2px;padding:10px 14px 0;margin:0;list-style:none;border-bottom:1px solid var(--hx-line);overflow-x:auto;scrollbar-width:none}
+.hx-tabs{display:flex;flex-wrap:nowrap;gap:4px;padding:8px 16px 0;margin:0;list-style:none;background:var(--hx-soft);border-bottom:1px solid var(--hx-line);overflow-x:auto;scrollbar-width:none}
 .hx-tabs::-webkit-scrollbar{display:none}
 .hx-tabs .nav-link{position:relative;border:0;border-radius:0;background:none;padding:11px 13px;font-size:13.5px;font-weight:600;color:var(--hx-sub);white-space:nowrap;transition:color .15s}
 .hx-tabs .nav-link:hover{color:var(--hx-ink)}
 .hx-tabs .nav-link.active{color:var(--hx-pri);background:none}
 .hx-tabs .nav-link.active::after{content:"";position:absolute;left:11px;right:11px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--hx-pri)}
-.hx-tabs .cnt{margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;background:#f1f5f9;color:var(--hx-sub)}
+.hx-tabs .cnt{margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;background:#eceaf4;color:var(--hx-sub)}
 .hx-tabs .nav-link.active .cnt{background:var(--hx-pri-s);color:var(--hx-pri)}
 
 .hx-list{display:flex;flex-direction:column;gap:10px}
@@ -133,6 +137,8 @@ a.hx-kpi:hover{color:inherit;transform:translateY(-2px);box-shadow:0 12px 26px r
 .hx-cal-d.is-off{color:#e11d48}
 .hx-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:11.5px;color:var(--hx-sub)}
 .hx-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.hx-leg-today{background:var(--hx-pri)}.hx-leg-hol{background:#a7f3d0}.hx-leg-off{background:#fda4af}
+.hx-crs.is-past{opacity:.5}
 
 .hx-hol{display:flex;align-items:center;gap:12px;padding:9px 0}
 .hx-hol+.hx-hol{border-top:1px solid var(--hx-line)}
@@ -252,6 +258,7 @@ a.hx-kpi:hover{color:inherit;transform:translateY(-2px);box-shadow:0 12px 26px r
                     <div class="hx-kv"><?= (int) $stats['examsCreated'] ?></div>
                     <div class="hx-kl">Exams created</div>
                 </div>
+                <i class="fa-solid fa-arrow-right hx-kpi-arrow" aria-hidden="true"></i>
             </a>
         </section>
 
@@ -413,9 +420,9 @@ a.hx-kpi:hover{color:inherit;transform:translateY(-2px);box-shadow:0 12px 26px r
                         </div>
                         <div class="hx-cal" id="hxCalGrid"></div>
                         <div class="hx-legend">
-                            <span><i style="background:#4f46e5"></i>Today</span>
-                            <span><i style="background:#a7f3d0"></i>Holiday</span>
-                            <span><i style="background:#fda4af"></i>Weekly off</span>
+                            <span><i class="hx-leg-today"></i>Today</span>
+                            <span><i class="hx-leg-hol"></i>Holiday</span>
+                            <span><i class="hx-leg-off"></i>Weekly off</span>
                         </div>
                     </div>
                 </section>
@@ -444,7 +451,7 @@ a.hx-kpi:hover{color:inherit;transform:translateY(-2px);box-shadow:0 12px 26px r
                                 <summary>View full list (<?= count($holidays) ?>)</summary>
                                 <div class="hx-crs-s">
                                     <?php foreach ($holidays as $h): ?>
-                                        <div class="hx-crs" style="<?= $h['date'] < $todayDate ? 'opacity:.5' : '' ?>">
+                                        <div class="hx-crs<?= $h['date'] < $todayDate ? ' is-past' : '' ?>">
                                             <span><?= Html::encode($h['name']) ?></span>
                                             <span class="hx-hs text-nowrap"><?= Html::encode(date('d M', strtotime($h['date']))) ?></span>
                                         </div>

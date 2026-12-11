@@ -14,13 +14,44 @@ $this->params['breadcrumbs'][] = $exam->title;
 
 $isOpen = $exam->isOpenNow();
 ?>
-<div class="exam-take-instructions">
+
+<style>
+.fx {
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    color: var(--fx-ink);
+    font-variant-numeric: tabular-nums;
+}
+.fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .6rem 1.1rem; min-height: 44px; display: inline-flex; align-items: center; }
+.fx .btn-primary {
+    --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
+    --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
+    --bs-btn-active-bg: var(--fx-brand-dark); --bs-btn-active-border-color: var(--fx-brand-dark);
+    box-shadow: 0 1px 2px rgba(27, 27, 58, .12);
+}
+.fx .btn-ghost {
+    --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
+    --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
+}
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
+.fx-hero-head { padding: 1.5rem 1.75rem; background: var(--fx-brand); color: #fff; }
+.fx-stat-box { padding: .9rem; border: 1px solid var(--fx-line); border-radius: 12px; background: var(--fx-surface-soft, #f8f7fc); text-align: center; }
+.fx-actions-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--fx-line); }
+</style>
+
+<div class="fx exam-take-instructions">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-header bg-primary text-white py-4 px-4">
-                    <h4 class="fw-bold mb-1"><?= Html::encode($exam->title) ?></h4>
-                    <div class="small opacity-75">
+            <div class="fx-card">
+                <div class="fx-hero-head">
+                    <h1 class="h4 fw-bold mb-1"><?= Html::encode($exam->title) ?></h1>
+                    <div class="small" style="opacity:.85;">
                         <?php
                         $parts = [];
                         if ($exam->course) $parts[] = $exam->course->name;
@@ -31,40 +62,37 @@ $isOpen = $exam->isOpenNow();
                         ?>
                     </div>
                 </div>
-                <div class="card-body p-4">
-                    <?php foreach (Yii::$app->session->getAllFlashes() as $type => $message): ?>
-                        <div class="alert alert-<?= $type === 'error' ? 'danger' : Html::encode($type) ?>"><?= Html::encode($message) ?></div>
-                    <?php endforeach; ?>
+                <div class="p-4">
 
-                    <div class="row g-3 mb-4 text-center">
+<div class="row g-3 mb-4">
                         <div class="col-4">
-                            <div class="p-3 bg-light rounded-3">
+                            <div class="fx-stat-box">
                                 <div class="text-muted small">Questions</div>
-                                <div class="fs-5 fw-bold text-dark"><?= $questionCount ?></div>
+                                <div class="fs-5 fw-bold"><?= $questionCount ?></div>
                             </div>
                         </div>
                         <div class="col-4">
-                            <div class="p-3 bg-light rounded-3">
+                            <div class="fx-stat-box">
                                 <div class="text-muted small">Total Marks</div>
-                                <div class="fs-5 fw-bold text-dark"><?= rtrim(rtrim(number_format($totalMarks, 2), '0'), '.') ?></div>
+                                <div class="fs-5 fw-bold"><?= rtrim(rtrim(number_format($totalMarks, 2), '0'), '.') ?></div>
                             </div>
                         </div>
                         <div class="col-4">
-                            <div class="p-3 bg-light rounded-3">
+                            <div class="fx-stat-box">
                                 <div class="text-muted small">Duration</div>
-                                <div class="fs-5 fw-bold text-dark"><?= $exam->duration_minutes ? ($exam->duration_minutes . ' min') : 'Untimed' ?></div>
+                                <div class="fs-5 fw-bold"><?= $exam->duration_minutes ? ($exam->duration_minutes . ' min') : 'Untimed' ?></div>
                             </div>
                         </div>
                     </div>
 
                     <?php if ($exam->description): ?>
                         <div class="mb-4">
-                            <h6 class="fw-bold text-dark">Exam Notes</h6>
+                            <h2 class="h6 fw-bold">Exam Notes</h2>
                             <p class="text-muted mb-0"><?= nl2br(Html::encode($exam->description)) ?></p>
                         </div>
                     <?php endif; ?>
 
-                    <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-circle-info text-primary me-1"></i> General Instructions</h6>
+                    <h2 class="h6 fw-bold mb-2"><i class="fa-solid fa-circle-info me-1" style="color:var(--fx-brand)" aria-hidden="true"></i> General Instructions</h2>
                     <ul class="text-muted small mb-4">
                         <li>Your answers are saved automatically as soon as you select an option.</li>
                         <li>You can navigate freely between questions using the Question Palette or Next/Previous buttons.</li>
@@ -78,16 +106,16 @@ $isOpen = $exam->isOpenNow();
                         <li>You can only submit this exam once.</li>
                     </ul>
 
-                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                        <?= Html::a('<i class="fa-solid fa-arrow-left me-1"></i> Back to My Exams', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+                    <div class="fx-actions-bar">
+                        <?= Html::a('<i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Back to My Exams', ['index'], ['class' => 'btn btn-ghost']) ?>
                         <?php if ($attempt): ?>
-                            <?= Html::a('<i class="fa-solid fa-play me-1"></i> Resume Exam', ['paper', 'attempt_id' => $attempt->id], ['class' => 'btn btn-warning px-4 fw-semibold']) ?>
+                            <?= Html::a('<i class="fa-solid fa-play me-1" aria-hidden="true"></i> Resume Exam', ['paper', 'attempt_id' => $attempt->id], ['class' => 'btn btn-primary']) ?>
                         <?php elseif ($isOpen && $questionCount > 0): ?>
                             <?= Html::beginForm(['start', 'id' => $exam->id], 'post', ['class' => 'd-inline']) ?>
-                                <?= Html::submitButton('<i class="fa-solid fa-play me-1"></i> Begin Exam Now', ['class' => 'btn btn-primary px-4 fw-semibold']) ?>
+                                <?= Html::submitButton('<i class="fa-solid fa-play me-1" aria-hidden="true"></i> Begin Exam Now', ['class' => 'btn btn-primary']) ?>
                             <?= Html::endForm() ?>
                         <?php else: ?>
-                            <button class="btn btn-secondary px-4" disabled>Not Available</button>
+                            <button class="btn btn-ghost text-muted" disabled>Not Available</button>
                         <?php endif; ?>
                     </div>
                 </div>

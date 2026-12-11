@@ -19,70 +19,110 @@ $csrfParam = Yii::$app->request->csrfParam;
 $csrfToken = Yii::$app->request->csrfToken;
 ?>
 <style>
+.fx {
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    --fx-ok: #0e9f6e;   --fx-ok-soft: #e6f7ef;   --fx-ok-ink: #046c4e;
+    --fx-warn: #d97706; --fx-warn-soft: #fef3e2; --fx-warn-ink: #92400e;
+    --fx-bad: #e11d48;
+    color: var(--fx-ink);
+    font-variant-numeric: tabular-nums;
+}
+.fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; min-height: 42px; display: inline-flex; align-items: center; }
+.fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .4rem .8rem; min-height: 40px; }
+.fx .btn-primary {
+    --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
+    --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
+    --bs-btn-active-bg: var(--fx-brand-dark); --bs-btn-active-border-color: var(--fx-brand-dark);
+    box-shadow: 0 1px 2px rgba(27, 27, 58, .12);
+}
+.fx .btn-ghost {
+    --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
+    --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
+}
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
+.fx-sticky-top { position: sticky; top: .75rem; z-index: 20; margin-bottom: 1.25rem; }
+.fx-timer-box { padding: .5rem .85rem; border-radius: 10px; background: var(--fx-surface-soft, #f8f7fc); border: 1px solid var(--fx-line); display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; }
+.fx-q-text { font-size: 1.15rem; font-weight: 600; line-height: 1.55; white-space: pre-line; margin-bottom: 1.5rem; }
 .exam-option-card {
     cursor: pointer;
-    transition: all 0.15s ease;
-    border: 2px solid #e5e7eb;
+    transition: border-color .15s ease, background-color .15s ease;
+    border: 2px solid var(--fx-line);
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: .9rem 1rem;
+    min-height: 52px;
     background: #fff;
 }
 .exam-option-card:hover {
-    border-color: #93c5fd;
-    background: #f8fbff;
+    border-color: var(--fx-brand-line);
+    background: var(--fx-brand-soft);
 }
 .exam-option-card.selected {
-    border-color: #0d6efd;
-    background: #eff6ff;
+    border-color: var(--fx-brand);
+    background: var(--fx-brand-soft);
 }
+.fx-opt-key { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #f3f2f8; color: var(--fx-ink); font-size: .78rem; font-weight: 700; flex-shrink: 0; }
+.exam-option-card.selected .fx-opt-key { background: var(--fx-brand); color: #fff; }
 .palette-btn {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 10px;
     font-weight: 600;
-    font-size: 13px;
-    border: 2px solid #e5e7eb;
+    font-size: .825rem;
+    border: 2px solid var(--fx-line);
     background: #fff;
-    color: #374151;
+    color: var(--fx-ink);
+    transition: border-color .15s ease, box-shadow .15s ease;
 }
 .palette-btn.answered {
-    background: #198754;
-    border-color: #198754;
+    background: var(--fx-ok);
+    border-color: var(--fx-ok);
     color: #fff;
 }
 .palette-btn.review {
-    background: #ffc107;
-    border-color: #f59e0b;
-    color: #111827;
+    background: var(--fx-warn-soft);
+    border-color: var(--fx-warn);
+    color: var(--fx-warn-ink);
 }
 .palette-btn.current {
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.35);
-    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px var(--fx-brand-line);
+    border-color: var(--fx-brand);
 }
+.fx-legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: middle; margin-right: .4rem; }
+.fx-legend-dot.is-ok { background: var(--fx-ok); }
+.fx-legend-dot.is-warn { background: var(--fx-warn); }
+.fx-legend-dot.is-empty { background: #fff; border: 1px solid var(--fx-line); }
+.btn-toggle-review.active { background: var(--fx-warn-soft); border-color: var(--fx-warn); color: var(--fx-warn-ink); }
 </style>
 
-<div class="exam-paper-screen">
+<div class="fx exam-paper-screen">
     <!-- Top Sticky Bar -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div class="fx-card fx-sticky-top">
+        <div class="py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
-                <h5 class="fw-bold text-dark mb-0"><?= Html::encode($exam->title) ?></h5>
+                <h1 class="h5 fw-bold mb-0"><?= Html::encode($exam->title) ?></h1>
                 <div class="small text-muted">
-                    <span id="saveStatus" class="text-success"><i class="fa-solid fa-cloud-check me-1"></i>All changes saved</span>
+                    <span id="saveStatus" class="text-success"><i class="fa-solid fa-cloud-check me-1" aria-hidden="true"></i>All changes saved</span>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
                 <?php if ($remainingSeconds !== null): ?>
-                    <div class="px-3 py-2 rounded-3 bg-light border d-flex align-items-center gap-2">
-                        <i class="fa-regular fa-clock text-danger"></i>
-                        <span class="fw-bold fs-5 font-monospace text-dark" id="examTimer">--:--</span>
+                    <div class="fx-timer-box">
+                        <i class="fa-regular fa-clock" style="color:var(--fx-bad)" aria-hidden="true"></i>
+                        <span class="fw-bold fs-5 font-monospace" id="examTimer">--:--</span>
                     </div>
                 <?php else: ?>
-                    <span class="badge bg-light text-dark border px-3 py-2"><i class="fa-regular fa-clock me-1"></i> Untimed</span>
+                    <span class="fx-timer-box small fw-semibold"><i class="fa-regular fa-clock" aria-hidden="true"></i> Untimed</span>
                 <?php endif; ?>
 
-                <button type="button" class="btn btn-success fw-semibold px-4" data-bs-toggle="modal" data-bs-target="#submitExamModal">
-                    <i class="fa-solid fa-paper-plane me-1"></i> Submit Exam
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#submitExamModal">
+                    <i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i> Submit Exam
                 </button>
             </div>
         </div>
@@ -97,15 +137,15 @@ $csrfToken = Yii::$app->request->csrfToken;
                 $selected = $ans ? $ans->selected_option : null;
                 $isReview = $ans ? (bool) $ans->is_marked_review : false;
                 ?>
-                <div class="card border-0 shadow-sm rounded-4 question-slide <?= $index === 0 ? '' : 'd-none' ?>"
+                <div class="fx-card question-slide <?= $index === 0 ? '' : 'd-none' ?>"
                      data-index="<?= $index ?>"
                      data-qid="<?= $q->id ?>">
-                    <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
-                        <span class="fw-bold text-primary">Question <?= $index + 1 ?> of <?= count($questions) ?></span>
-                        <span class="badge bg-primary-subtle text-primary"><?= rtrim(rtrim(number_format((float) $q->marks, 2), '0'), '.') ?> Mark(s)</span>
+                    <div class="py-3 px-4 d-flex justify-content-between align-items-center" style="border-bottom:1px solid var(--fx-line);">
+                        <span class="fw-bold" style="color:var(--fx-brand)">Question <?= $index + 1 ?> of <?= count($questions) ?></span>
+                        <span class="px-2 py-1 rounded-pill small fw-semibold" style="background:var(--fx-brand-soft);color:var(--fx-brand);"><?= rtrim(rtrim(number_format((float) $q->marks, 2), '0'), '.') ?> Mark(s)</span>
                     </div>
-                    <div class="card-body p-4">
-                        <div class="fs-5 fw-semibold text-dark mb-4" style="white-space: pre-line;"><?= Html::encode($q->question_text) ?></div>
+                    <div class="p-4">
+                        <div class="fx-q-text"><?= Html::encode($q->question_text) ?></div>
 
                         <div class="d-flex flex-column gap-3 options-list">
                             <?php foreach ($q->getAvailableOptions() as $optKey => $optText): ?>
@@ -117,34 +157,34 @@ $csrfToken = Yii::$app->request->csrfToken;
                                            data-qid="<?= $q->id ?>"
                                            data-index="<?= $index ?>"
                                            <?= $selected === $optKey ? 'checked' : '' ?>>
-                                    <span class="badge bg-light text-dark border"><?= $optKey ?></span>
-                                    <span class="text-dark"><?= Html::encode($optText) ?></span>
+                                    <span class="fx-opt-key"><?= $optKey ?></span>
+                                    <span><?= Html::encode($optText) ?></span>
                                 </label>
                             <?php endforeach; ?>
                         </div>
                     </div>
-                    <div class="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-top:1px solid var(--fx-line);">
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-warning btn-toggle-review <?= $isReview ? 'active' : '' ?>"
+                            <button type="button" class="btn btn-sm btn-ghost btn-toggle-review <?= $isReview ? 'active' : '' ?>"
                                     data-qid="<?= $q->id ?>" data-index="<?= $index ?>" data-review="<?= $isReview ? '1' : '0' ?>">
-                                <i class="fa-solid fa-flag me-1"></i> <span><?= $isReview ? 'Marked for Review' : 'Mark for Review' ?></span>
+                                <i class="fa-solid fa-flag me-1" aria-hidden="true"></i> <span><?= $isReview ? 'Marked for Review' : 'Mark for Review' ?></span>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary btn-clear-answer"
+                            <button type="button" class="btn btn-sm btn-ghost btn-clear-answer"
                                     data-qid="<?= $q->id ?>" data-index="<?= $index ?>">
-                                <i class="fa-solid fa-eraser me-1"></i> Clear
+                                <i class="fa-solid fa-eraser me-1" aria-hidden="true"></i> Clear
                             </button>
                         </div>
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-outline-secondary btn-prev" <?= $index === 0 ? 'disabled' : '' ?>>
-                                <i class="fa-solid fa-arrow-left me-1"></i> Previous
+                            <button type="button" class="btn btn-ghost btn-prev" <?= $index === 0 ? 'disabled' : '' ?>>
+                                <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Previous
                             </button>
                             <?php if ($index < count($questions) - 1): ?>
                                 <button type="button" class="btn btn-primary btn-next">
-                                    Next <i class="fa-solid fa-arrow-right ms-1"></i>
+                                    Next <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
                                 </button>
                             <?php else: ?>
-                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#submitExamModal">
-                                    Finish &amp; Submit <i class="fa-solid fa-check ms-1"></i>
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#submitExamModal">
+                                    Finish &amp; Submit <i class="fa-solid fa-check ms-1" aria-hidden="true"></i>
                                 </button>
                             <?php endif; ?>
                         </div>
@@ -155,11 +195,11 @@ $csrfToken = Yii::$app->request->csrfToken;
 
         <!-- Question Palette -->
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4">
-                <div class="card-header bg-white border-bottom py-3 px-4">
-                    <h6 class="fw-bold mb-0"><i class="fa-solid fa-grip text-primary me-2"></i>Question Palette</h6>
+            <div class="fx-card">
+                <div class="py-3 px-4" style="border-bottom:1px solid var(--fx-line);">
+                    <h2 class="h6 fw-bold mb-0"><i class="fa-solid fa-grip me-2" style="color:var(--fx-brand)" aria-hidden="true"></i>Question Palette</h2>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <div class="d-flex flex-wrap gap-2 mb-4" id="questionPalette">
                         <?php foreach ($questions as $index => $q): ?>
                             <?php
@@ -174,24 +214,24 @@ $csrfToken = Yii::$app->request->csrfToken;
                                 $cls .= ' current';
                             }
                             ?>
-                            <button type="button" class="palette-btn <?= trim($cls) ?>" data-index="<?= $index ?>">
+                            <button type="button" class="palette-btn <?= trim($cls) ?>" data-index="<?= $index ?>" aria-label="Go to question <?= $index + 1 ?>">
                                 <?= $index + 1 ?>
                             </button>
                         <?php endforeach; ?>
                     </div>
 
-                    <div class="small text-muted d-flex flex-column gap-2 border-top pt-3">
+                    <div class="small text-muted d-flex flex-column gap-2 pt-3" style="border-top:1px solid var(--fx-line);">
                         <div class="d-flex justify-content-between">
-                            <span><span class="badge bg-success me-1">&nbsp;</span> Answered</span>
-                            <strong id="countAnswered">0</strong>
+                            <span><span class="fx-legend-dot is-ok" aria-hidden="true"></span>Answered</span>
+                            <strong id="countAnswered" style="color:var(--fx-ink)">0</strong>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <span><span class="badge bg-warning me-1">&nbsp;</span> Marked for Review</span>
-                            <strong id="countReview">0</strong>
+                            <span><span class="fx-legend-dot is-warn" aria-hidden="true"></span>Marked for Review</span>
+                            <strong id="countReview" style="color:var(--fx-ink)">0</strong>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <span><span class="badge bg-light border me-1">&nbsp;</span> Unanswered</span>
-                            <strong id="countUnanswered">0</strong>
+                            <span><span class="fx-legend-dot is-empty" aria-hidden="true"></span>Unanswered</span>
+                            <strong id="countUnanswered" style="color:var(--fx-ink)">0</strong>
                         </div>
                     </div>
                 </div>
@@ -215,7 +255,7 @@ $csrfToken = Yii::$app->request->csrfToken;
             <div class="modal-footer border-top">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                 <?= Html::beginForm($submitUrl, 'post', ['id' => 'submitExamForm', 'class' => 'd-inline']) ?>
-                    <button type="submit" class="btn btn-success px-4 fw-semibold">Yes, Submit Now</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">Yes, Submit Now</button>
                 <?= Html::endForm() ?>
             </div>
         </div>
@@ -304,14 +344,12 @@ $js = <<<JS
             });
     }
 
-    // Palette click
     paletteBtns.forEach(function(btn) {
         btn.addEventListener('click', function() {
             showQuestion(parseInt(btn.getAttribute('data-index'), 10));
         });
     });
 
-    // Prev / Next
     document.querySelectorAll('.btn-prev').forEach(function(btn) {
         btn.addEventListener('click', function() { showQuestion(currentIndex - 1); });
     });
@@ -319,7 +357,6 @@ $js = <<<JS
         btn.addEventListener('click', function() { showQuestion(currentIndex + 1); });
     });
 
-    // Radio selection
     document.querySelectorAll('.option-radio').forEach(function(radio) {
         radio.addEventListener('change', function() {
             var qid = radio.getAttribute('data-qid');
@@ -331,7 +368,6 @@ $js = <<<JS
         });
     });
 
-    // Clear answer
     document.querySelectorAll('.btn-clear-answer').forEach(function(btn) {
         btn.addEventListener('click', function() {
             var qid = btn.getAttribute('data-qid');
@@ -343,7 +379,6 @@ $js = <<<JS
         });
     });
 
-    // Mark for review
     document.querySelectorAll('.btn-toggle-review').forEach(function(btn) {
         btn.addEventListener('click', function() {
             var qid = btn.getAttribute('data-qid');
@@ -356,7 +391,6 @@ $js = <<<JS
         });
     });
 
-    // Countdown timer
     if (remaining !== null) {
         var timerEl = document.getElementById('examTimer');
         function renderTimer() {

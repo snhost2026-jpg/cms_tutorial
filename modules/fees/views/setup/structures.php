@@ -17,101 +17,162 @@ $this->params['breadcrumbs'][] = $this->title;
 $fmt = static fn($v) => '₹' . number_format((float) $v, 2);
 ?>
 
-<?= $this->render('@app/modules/fees/views/_nav') ?>
+<style>
+.fx {
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    --fx-ok-soft: #e6f7ef;   --fx-ok-ink: #046c4e;
+    --fx-bad-soft: #ffe9ee;  --fx-bad-ink: #9f1239;
+    color: var(--fx-ink);
+    font-variant-numeric: tabular-nums;
+}
+.fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .75rem; }
+.fx .btn-primary {
+    --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
+    --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
+    --bs-btn-active-bg: var(--fx-brand-dark); --bs-btn-active-border-color: var(--fx-brand-dark);
+    box-shadow: 0 1px 2px rgba(27, 27, 58, .12);
+}
+.fx .btn-ghost {
+    --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
+    --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
+}
+.fx-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.fx-eyebrow { margin-bottom: .25rem; color: var(--fx-brand); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
+.fx-sub { margin: 0; max-width: 46rem; color: var(--fx-muted); font-size: .925rem; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); }
+.fx-filter { padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+.fx-filter .form-label { color: var(--fx-muted); font-size: .75rem; font-weight: 600; margin-bottom: .3rem; }
+.fx-table-card { overflow: hidden; }
+.fx-table { margin: 0; --bs-table-bg: transparent; --bs-table-hover-bg: var(--fx-brand-soft); }
+.fx-table thead th { padding: .7rem 1rem; border-bottom: 1px solid var(--fx-line); background: #faf9fd; color: var(--fx-muted); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.fx-table tbody td { padding: .85rem 1rem; border-bottom: 1px solid var(--fx-line); font-size: .875rem; }
+.fx-table tbody tr:last-child td { border-bottom: 0; }
+.fx-table th:first-child, .fx-table td:first-child { padding-left: 1.25rem; }
+.fx-table th:last-child, .fx-table td:last-child { padding-right: 1.25rem; }
+.fx-link { color: var(--fx-ink); font-weight: 600; text-decoration: none; }
+.fx-link:hover { color: var(--fx-brand); text-decoration: underline; }
+.fx-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.fx-tone-brand { background: var(--fx-brand-soft); color: var(--fx-brand); }
+.fx-tone-ok    { background: var(--fx-ok-soft);    color: var(--fx-ok-ink); }
+.fx-tone-bad   { background: var(--fx-bad-soft);   color: var(--fx-bad-ink); }
+.fx-table tbody td.fx-empty { padding: 2.5rem 1rem; text-align: center; color: var(--fx-muted); }
+.fx-empty i { display: block; margin-bottom: .5rem; font-size: 1.5rem; color: var(--fx-brand-line); }
+.fx-pager { padding: .85rem 1.25rem; border-top: 1px solid var(--fx-line); background: #fff; }
+.fx .pagination { margin: 0; gap: .25rem; }
+.fx .page-link { border-radius: 8px; border-color: var(--fx-line); color: var(--fx-ink); font-size: .825rem; font-weight: 600; }
+.fx .page-item.active .page-link { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
+</style>
 
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <div>
-        <h2 class="fw-bold mb-1"><?= Html::encode($this->title) ?></h2>
-        <p class="text-muted mb-0">Standard course/batch pricing plans with one-time charges, monthly tuition, and installment schedules.</p>
+<div class="fx">
+    <?= $this->render('@app/modules/fees/views/_nav') ?>
+
+    <div class="fx-head">
+        <div>
+            <div class="fx-eyebrow">Finance · Setup</div>
+            <h1 class="fx-title"><?= Html::encode($this->title) ?></h1>
+            <p class="fx-sub">Standard course/batch pricing plans with one-time charges, monthly tuition, and installment schedules.</p>
+        </div>
+        <div class="fx-actions">
+            <?= Html::a('<i class="fa-solid fa-plus me-1" aria-hidden="true"></i> Create Fee Structure', ['structure-create'], ['class' => 'btn btn-primary']) ?>
+        </div>
     </div>
-    <?= Html::a('<i class="fa-solid fa-plus me-1"></i> Create Fee Structure', ['structure-create'], ['class' => 'btn btn-primary']) ?>
-</div>
 
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-body p-3 px-4">
+    <div class="fx-card fx-filter">
         <?= Html::beginForm(['structures'], 'get', ['class' => 'row g-2 align-items-end']) ?>
-            <div class="col-md-4">
-                <label class="form-label small fw-semibold mb-1">Structure Name</label>
-                <?= Html::activeTextInput($searchModel, 'q', ['class' => 'form-control form-control-sm', 'placeholder' => 'Search structure name...']) ?>
+            <div class="col-md-4 col-sm-6">
+                <label class="form-label" for="fs-q">Structure Name</label>
+                <?= Html::activeTextInput($searchModel, 'q', ['class' => 'form-control form-control-sm', 'placeholder' => 'Search structure name...', 'id' => 'fs-q']) ?>
             </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Course</label>
-                <?= Html::activeDropDownList($searchModel, 'course_id', $lists['course'], ['prompt' => 'All Courses', 'class' => 'form-select form-select-sm']) ?>
+            <div class="col-md-3 col-sm-6">
+                <label class="form-label" for="fs-course">Course</label>
+                <?= Html::activeDropDownList($searchModel, 'course_id', $lists['course'], ['prompt' => 'All Courses', 'class' => 'form-select form-select-sm', 'id' => 'fs-course']) ?>
             </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Model</label>
-                <?= Html::activeDropDownList($searchModel, 'fee_model', FeeStructure::modelOptions(), ['prompt' => 'All Models', 'class' => 'form-select form-select-sm']) ?>
+            <div class="col-md-3 col-sm-6">
+                <label class="form-label" for="fs-model">Model</label>
+                <?= Html::activeDropDownList($searchModel, 'fee_model', FeeStructure::modelOptions(), ['prompt' => 'All Models', 'class' => 'form-select form-select-sm', 'id' => 'fs-model']) ?>
             </div>
-            <div class="col-md-2 d-flex gap-1">
+            <div class="col-md-2 col-sm-6 d-flex gap-2">
                 <?= Html::submitButton('Filter', ['class' => 'btn btn-primary btn-sm flex-grow-1']) ?>
-                <?= Html::a('Reset', ['structures'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
+                <?= Html::a('Reset', ['structures'], ['class' => 'btn btn-ghost btn-sm']) ?>
             </div>
         <?= Html::endForm() ?>
     </div>
-</div>
 
-<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th class="ps-4">Structure Name</th>
-                    <th>Course / Batch</th>
-                    <th>Session</th>
-                    <th>Model</th>
-                    <th class="text-end">One-Time Total</th>
-                    <th class="text-end">Monthly Fee</th>
-                    <th>Installments</th>
-                    <th class="text-end pe-4">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($dataProvider->getModels() as $fs): ?>
-                    <?php
-                    /** @var FeeStructure $fs */
-                    $balanced = $fs->isInstallmentScheduleBalanced();
-                    ?>
+    <div class="fx-card fx-table-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle fx-table">
+                <thead>
                     <tr>
-                        <td class="ps-4">
-                            <a href="<?= Url::to(['structure-view', 'id' => $fs->id]) ?>" class="fw-bold text-decoration-none">
-                                <?= Html::encode($fs->structure_name) ?>
-                            </a>
-                            <div class="small text-muted">Effective: <?= Html::encode($fs->effective_from) ?> → <?= Html::encode($fs->effective_to ?: 'Ongoing') ?></div>
-                        </td>
-                        <td>
-                            <div><?= Html::encode($fs->course ? $fs->course->name : ('Course #' . $fs->course_id)) ?></div>
-                            <div class="small text-muted"><?= Html::encode($fs->batch ? $fs->batch->name : 'All Batches') ?></div>
-                        </td>
-                        <td><?= Html::encode($lists['academic_session'][$fs->academic_session_id] ?? ('Session #' . $fs->academic_session_id)) ?></td>
-                        <td><span class="badge bg-primary-subtle text-primary"><?= Html::encode($fs->fee_model) ?></span></td>
-                        <td class="text-end fw-semibold"><?= $fmt($fs->getOneTimeTotal()) ?></td>
-                        <td class="text-end fw-semibold"><?= $fmt($fs->getMonthlyTotal()) ?><span class="small text-muted">/mo</span></td>
-                        <td>
-                            <?php if (empty($fs->activeTemplates)): ?>
-                                <span class="text-muted small">Upfront (No split)</span>
-                            <?php elseif ($balanced): ?>
-                                <span class="badge bg-success-subtle text-success"><?= count($fs->activeTemplates) ?> Installments ✓</span>
-                            <?php else: ?>
-                                <span class="badge bg-danger-subtle text-danger">Mismatch (<?= $fmt($fs->getTemplateTotal()) ?>)</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="text-end pe-4 text-nowrap">
-                            <?= Html::a('Configure Items', ['structure-view', 'id' => $fs->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
-                            <?= Html::a('Edit', ['structure-update', 'id' => $fs->id], ['class' => 'btn btn-sm btn-outline-secondary']) ?>
-                        </td>
+                        <th>Structure Name</th>
+                        <th>Course / Batch</th>
+                        <th>Session</th>
+                        <th>Model</th>
+                        <th class="text-end">One-Time Total</th>
+                        <th class="text-end">Monthly Fee</th>
+                        <th>Installments</th>
+                        <th class="text-end">Actions</th>
                     </tr>
-                <?php endforeach; ?>
-                <?php if (!$dataProvider->getModels()): ?>
-                    <tr>
-                        <td colspan="8" class="text-center text-muted py-4">No fee structures created yet.</td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-    <?php if ($dataProvider->pagination && $dataProvider->pagination->pageCount > 1): ?>
-        <div class="card-footer bg-white border-top py-3 px-4">
-            <?= LinkPager::widget(['pagination' => $dataProvider->pagination]) ?>
+                </thead>
+                <tbody>
+                    <?php foreach ($dataProvider->getModels() as $fs): ?>
+                        <?php
+                        /** @var FeeStructure $fs */
+                        $balanced = $fs->isInstallmentScheduleBalanced();
+                        ?>
+                        <tr>
+                            <td>
+                                <a href="<?= Url::to(['structure-view', 'id' => $fs->id]) ?>" class="fx-link">
+                                    <?= Html::encode($fs->structure_name) ?>
+                                </a>
+                                <div class="small text-muted">Effective: <?= Html::encode($fs->effective_from) ?> → <?= Html::encode($fs->effective_to ?: 'Ongoing') ?></div>
+                            </td>
+                            <td>
+                                <div><?= Html::encode($fs->course ? $fs->course->name : ('Course #' . $fs->course_id)) ?></div>
+                                <div class="small text-muted"><?= Html::encode($fs->batch ? $fs->batch->name : 'All Batches') ?></div>
+                            </td>
+                            <td><?= Html::encode($lists['academic_session'][$fs->academic_session_id] ?? ('Session #' . $fs->academic_session_id)) ?></td>
+                            <td><span class="fx-pill fx-tone-brand"><?= Html::encode($fs->fee_model) ?></span></td>
+                            <td class="text-end fw-semibold"><?= $fmt($fs->getOneTimeTotal()) ?></td>
+                            <td class="text-end fw-semibold"><?= $fmt($fs->getMonthlyTotal()) ?><span class="small text-muted">/mo</span></td>
+                            <td>
+                                <?php if (empty($fs->activeTemplates)): ?>
+                                    <span class="text-muted small">Upfront (No split)</span>
+                                <?php elseif ($balanced): ?>
+                                    <span class="fx-pill fx-tone-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><?= count($fs->activeTemplates) ?> Installments</span>
+                                <?php else: ?>
+                                    <span class="fx-pill fx-tone-bad"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Mismatch (<?= $fmt($fs->getTemplateTotal()) ?>)</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <?= Html::a('Configure Items', ['structure-view', 'id' => $fs->id], ['class' => 'btn btn-sm btn-ghost']) ?>
+                                <?= Html::a('Edit', ['structure-update', 'id' => $fs->id], ['class' => 'btn btn-sm btn-ghost ms-1']) ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (!$dataProvider->getModels()): ?>
+                        <tr>
+                            <td colspan="8" class="fx-empty">
+                                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                                No fee structures created yet.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
-    <?php endif; ?>
+        <?php if ($dataProvider->pagination && $dataProvider->pagination->pageCount > 1): ?>
+            <div class="fx-pager">
+                <?= LinkPager::widget(['pagination' => $dataProvider->pagination]) ?>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>

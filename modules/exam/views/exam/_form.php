@@ -8,19 +8,56 @@ use yii\widgets\ActiveForm;
 /* @var $model app\modules\exam\models\Exam */
 /* @var $lists array */
 
-$form = ActiveForm::begin();
+$form = ActiveForm::begin(['options' => ['class' => 'fx-split-form']]);
 ?>
 
-<?= $form->errorSummary($model, ['class' => 'alert alert-danger shadow-sm']) ?>
+<style>
+.fx-split-form .fx-split-sec {
+    display: grid;
+    grid-template-columns: minmax(220px, 32%) minmax(0, 1fr);
+    gap: 1.5rem 2rem;
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--fx-line, #e8e6f0);
+    align-items: start;
+}
+.fx-split-form .fx-split-sec:last-of-type { border-bottom: 0; margin-bottom: 1rem; }
+.fx-split-form .fx-split-aside { position: sticky; top: 1rem; }
+.fx-split-form .fx-split-title {
+    font-size: 1rem; font-weight: 700; color: var(--fx-ink, #1b1b3a);
+    display: flex; align-items: center; gap: .5rem; margin: 0 0 .35rem;
+}
+.fx-split-form .fx-split-title i { color: var(--fx-brand, #5b3fd9); }
+.fx-split-form .fx-split-desc { font-size: .84rem; color: var(--fx-muted, #6b6a80); line-height: 1.5; margin: 0; }
+.fx-split-form .fx-split-card {
+    background: #fff; border: 1px solid var(--fx-line, #e8e6f0);
+    border-radius: 16px; padding: 1.35rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(27, 27, 58, .05), 0 8px 24px -14px rgba(27, 27, 58, .12);
+}
+.fx-split-form .fx-hr { border: 0; border-top: 1px solid var(--fx-line, #e8e6f0); margin: 1.25rem 0; opacity: 1; }
+.fx-split-form .fx-sticky-bar {
+    position: sticky; bottom: 1rem; z-index: 20;
+    display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap;
+    padding: .9rem 1.25rem; border-radius: 14px;
+    background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px);
+    border: 1px solid var(--fx-line, #e8e6f0);
+    box-shadow: 0 8px 24px -8px rgba(27, 27, 58, .14);
+}
+@media (max-width: 991.98px) {
+    .fx-split-form .fx-split-sec { grid-template-columns: 1fr; gap: .85rem; }
+    .fx-split-form .fx-split-aside { position: static; }
+}
+</style>
+
+<?= $form->errorSummary($model, ['class' => 'alert alert-danger rounded-4']) ?>
 
 <!-- Basic Details & Target Audience -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-bottom py-3 px-4">
-        <h5 class="fw-bold mb-0 text-dark">
-            <i class="fa-solid fa-file-signature text-primary me-2"></i>Exam Details &amp; Audience
-        </h5>
+<section class="fx-split-sec">
+    <div class="fx-split-aside">
+        <h2 class="fx-split-title"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Exam Details &amp; Audience</h2>
+        <p class="fx-split-desc">Title, publishing status, student instructions, and optional class/subject targeting.</p>
     </div>
-    <div class="card-body p-4">
+    <div class="fx-split-card">
         <div class="row g-3">
             <div class="col-md-8">
                 <?= $form->field($model, 'title')->textInput(['maxlength' => true, 'class' => 'form-control', 'placeholder' => 'e.g. Midterm Physics Quiz - Unit 1']) ?>
@@ -33,8 +70,8 @@ $form = ActiveForm::begin();
             </div>
         </div>
 
-        <hr class="my-4">
-        <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-graduation-cap me-1"></i> Target Class &amp; Subject (Leave blank for all)</h6>
+        <hr class="fx-hr">
+        <h3 class="fx-subhead">Target Class &amp; Subject (Leave blank for all)</h3>
         <div class="row g-3">
             <div class="col-md-3">
                 <?= $form->field($model, 'course_id')->dropDownList($lists['course'], ['prompt' => '— All Courses —', 'class' => 'form-select']) ?>
@@ -50,16 +87,15 @@ $form = ActiveForm::begin();
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Timing, Grading & Options (All Optional) -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-bottom py-3 px-4">
-        <h5 class="fw-bold mb-0 text-dark">
-            <i class="fa-solid fa-sliders text-success me-2"></i>Schedule, Timing &amp; Options
-        </h5>
+<section class="fx-split-sec">
+    <div class="fx-split-aside">
+        <h2 class="fx-split-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Schedule &amp; Options</h2>
+        <p class="fx-split-desc">Optional start/end window, timer duration, pass threshold, and delivery toggles.</p>
     </div>
-    <div class="card-body p-4">
+    <div class="fx-split-card">
         <div class="row g-3">
             <div class="col-md-3">
                 <?= $form->field($model, 'start_time')->input('datetime-local', [
@@ -94,7 +130,7 @@ $form = ActiveForm::begin();
 
         <div class="row g-3 mt-3">
             <div class="col-md-6">
-                <div class="p-3 bg-light rounded-3 border">
+                <div class="fx-toggle-box">
                     <div class="form-check form-switch mb-0">
                         <?= Html::activeCheckbox($model, 'shuffle_questions', [
                             'class' => 'form-check-input',
@@ -105,7 +141,7 @@ $form = ActiveForm::begin();
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="p-3 bg-light rounded-3 border">
+                <div class="fx-toggle-box">
                     <div class="form-check form-switch mb-0">
                         <?= Html::activeCheckbox($model, 'show_result', [
                             'class' => 'form-check-input',
@@ -117,11 +153,11 @@ $form = ActiveForm::begin();
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<div class="d-flex gap-2 mb-4">
-    <?= Html::submitButton($model->isNewRecord ? '<i class="fa-solid fa-arrow-right me-1"></i> Create & Select Questions' : '<i class="fa-solid fa-floppy-disk me-1"></i> Save Changes', ['class' => 'btn btn-primary px-4']) ?>
-    <?= Html::a('<i class="fa-solid fa-xmark me-1"></i> Cancel', $model->isNewRecord ? ['index'] : ['view', 'id' => $model->id], ['class' => 'btn btn-outline-secondary px-4']) ?>
+<div class="fx-sticky-bar">
+    <?= Html::a('Cancel', $model->isNewRecord ? ['index'] : ['view', 'id' => $model->id], ['class' => 'btn btn-ghost']) ?>
+    <?= Html::submitButton($model->isNewRecord ? '<i class="fa-solid fa-arrow-right me-1" aria-hidden="true"></i> Create & Select Questions' : '<i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i> Save Changes', ['class' => 'btn btn-primary']) ?>
 </div>
 
 <?php ActiveForm::end(); ?>

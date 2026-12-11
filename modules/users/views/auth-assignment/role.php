@@ -21,59 +21,131 @@ $opts = Json::htmlEncode([
 ]);
 ?>
 
-<div class="auth-assignment-role">
+<style>
+.fx {
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-surface: #ffffff;
+    --fx-surface-soft: #f8f7fc;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    --fx-ok: #0e9f6e;
+    --fx-ok-soft: #e6f7ef;
+    --fx-ok-ink: #046c4e;
+    --fx-bad: #e11d48;
+    --fx-bad-soft: #ffe9ee;
+    --fx-bad-ink: #9f1239;
+    --fx-neutral-soft: #f3f2f8;
+    --fx-shadow: 0 1px 2px rgba(27, 27, 58, .04);
+    color: var(--fx-ink);
+    font-variant-numeric: tabular-nums;
+}
+.fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.fx-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+}
+.fx-eyebrow {
+    font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--fx-brand); margin-bottom: .25rem;
+}
+.fx-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; margin: 0; line-height: 1.2; color: var(--fx-ink); }
+.fx-sub { font-size: .9rem; color: var(--fx-muted); margin: .25rem 0 0; }
+.fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+.fx .btn {
+    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
+}
+.fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .68rem; }
+.fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
+.fx .btn-primary:hover { background: var(--fx-brand-dark); border-color: var(--fx-brand-dark); }
+.fx .btn-ghost { background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-ink); }
+.fx .btn-ghost:hover { background: var(--fx-brand-soft); border-color: var(--fx-brand-line); color: var(--fx-brand); }
+.fx .btn-ghost-danger { background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-bad-ink); }
+.fx .btn-ghost-danger:hover { background: var(--fx-bad-soft); border-color: var(--fx-bad); color: var(--fx-bad-ink); }
+
+.fx-card {
+    background: var(--fx-surface); border: 1px solid var(--fx-line);
+    border-radius: 16px; box-shadow: var(--fx-shadow);
+}
+.fx-card-h {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); flex-wrap: wrap;
+}
+.fx-card-t { font-size: .95rem; font-weight: 700; margin: 0; color: var(--fx-ink); }
+.fx-card-b { padding: 1.25rem; }
+
+.fx-pill {
+    display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem;
+    border-radius: 999px; font-size: .74rem; font-weight: 600;
+    border: 1px solid transparent; white-space: nowrap;
+}
+.fx-pill-brand   { background: var(--fx-brand-soft); color: var(--fx-brand); border-color: var(--fx-brand-line); }
+.fx-pill-ok      { background: var(--fx-ok-soft); color: var(--fx-ok-ink); border-color: var(--fx-ok); }
+.fx-pill-neutral { background: var(--fx-neutral-soft); color: var(--fx-muted); border-color: var(--fx-line); }
+
+.fx-col-lbl { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--fx-muted); }
+.fx-col-lbl-ok { color: var(--fx-ok-ink); }
+.fx .list-box { height: 420px; border-radius: 12px; border: 1px solid var(--fx-line); }
+.fx-tip { font-size: .72rem; color: var(--fx-muted); }
+</style>
+
+<div class="fx auth-assignment-role">
+    <div class="fx-head">
         <div>
             <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">Role Authorization</span>
-                <span class="badge bg-light text-muted border font-monospace">System Role: <?= Html::encode($roleName) ?></span>
+                <span class="fx-pill fx-pill-brand">Role Authorization</span>
+                <span class="fx-pill fx-pill-neutral font-monospace">System Role: <?= Html::encode($roleName) ?></span>
             </div>
-            <h3 class="fw-bold mb-0 text-dark"><?= Html::encode(ucfirst($roleName)) ?> Role</h3>
-            <div class="text-muted small"><?= Html::encode($role['description'] ?: 'Configure specific page routes and permissions for this role.') ?></div>
+            <h1 class="fx-title"><?= Html::encode(ucfirst($roleName)) ?> Role</h1>
+            <p class="fx-sub"><?= Html::encode($role['description'] ?: 'Configure specific page routes and permissions for this role.') ?></p>
         </div>
-        <div class="d-flex gap-2">
-            <?= Html::a('<i class="fa-solid fa-arrow-left me-1"></i> Back to Roles List', ['roles'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
-            <?= Html::a('<i class="fa-solid fa-users me-1"></i> User Assignments', ['index'], ['class' => 'btn btn-outline-primary btn-sm']) ?>
+        <div class="fx-actions">
+            <?= Html::a('<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Roles List', ['roles'], ['class' => 'btn btn-ghost btn-sm']) ?>
+            <?= Html::a('<i class="fa-solid fa-users" aria-hidden="true"></i> User Assignments', ['index'], ['class' => 'btn btn-ghost btn-sm']) ?>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="fw-bold text-dark fs-6">
-                <i class="fa-solid fa-sliders text-primary me-1"></i> Dual-Listbox Role Access Manager
+    <div class="fx-card mb-4">
+        <div class="fx-card-h">
+            <span class="fx-card-t">
+                <i class="fa-solid fa-sliders me-2 text-muted" aria-hidden="true"></i>Dual-Listbox Role Access Manager
             </span>
             <div class="small text-muted">
                 Select page routes on the left and click <strong>&gt;&gt; Assign</strong> to grant specific page access to all users with the <strong><?= Html::encode($roleName) ?></strong> role.
             </div>
         </div>
-        <div class="card-body p-4">
+        <div class="fx-card-b">
             <div class="row g-3 align-items-center">
                 <!-- 1. AVAILABLE COLUMN -->
                 <div class="col-md-5">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="fw-bold small text-uppercase text-muted mb-0">
-                            <i class="fa-solid fa-list-check me-1"></i> Available Page Routes & Permissions
+                        <label class="fx-col-lbl mb-0">
+                            <i class="fa-solid fa-list-check me-1" aria-hidden="true"></i> Available Page Routes &amp; Permissions
                         </label>
-                        <span class="badge bg-secondary-subtle text-secondary rounded-pill" id="count-available">0 items</span>
+                        <span class="fx-pill fx-pill-neutral" id="count-available">0 items</span>
                     </div>
                     <div class="input-group input-group-sm mb-2">
-                        <span class="input-group-text bg-white text-muted border-end-0"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <span class="input-group-text bg-white text-muted border-end-0"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
                         <input type="text" class="form-control border-start-0 search-box" data-target="available" placeholder="Search available items...">
                     </div>
-                    <select multiple size="20" class="form-select font-monospace small list-box" data-target="available" style="height: 420px; border-radius: 12px;">
+                    <select multiple size="20" class="form-select font-monospace small list-box" data-target="available">
                     </select>
                 </div>
 
                 <!-- 2. ACTION BUTTONS COLUMN -->
                 <div class="col-md-2 text-center d-flex flex-column align-items-center justify-content-center gap-3">
-                    <button type="button" class="btn btn-success fw-bold px-3 py-2 w-100 shadow-sm btn-assign-action" data-action="assign">
-                        <i class="fa-solid fa-angles-right me-1"></i> Assign <span class="spinner-border spinner-border-sm d-none" id="spin-assign"></span>
+                    <button type="button" class="btn btn-primary w-100 justify-content-center btn-assign-action" data-action="assign">
+                        <i class="fa-solid fa-angles-right" aria-hidden="true"></i> Assign <span class="spinner-border spinner-border-sm d-none" id="spin-assign"></span>
                     </button>
-                    <button type="button" class="btn btn-danger fw-bold px-3 py-2 w-100 shadow-sm btn-assign-action" data-action="revoke">
-                        <i class="fa-solid fa-angles-left me-1"></i> Remove <span class="spinner-border spinner-border-sm d-none" id="spin-revoke"></span>
+                    <button type="button" class="btn btn-ghost-danger w-100 justify-content-center btn-assign-action" data-action="revoke">
+                        <i class="fa-solid fa-angles-left" aria-hidden="true"></i> Remove <span class="spinner-border spinner-border-sm d-none" id="spin-revoke"></span>
                     </button>
-                    <div class="text-muted small mt-2" style="font-size: 11px;">
+                    <div class="fx-tip mt-1">
                         Tip: Hold <kbd>Ctrl</kbd> or <kbd>Shift</kbd> to select multiple routes
                     </div>
                 </div>
@@ -81,22 +153,21 @@ $opts = Json::htmlEncode([
                 <!-- 3. ASSIGNED COLUMN -->
                 <div class="col-md-5">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="fw-bold small text-uppercase text-success mb-0">
-                            <i class="fa-solid fa-circle-check me-1"></i> Assigned to Role: <?= Html::encode($roleName) ?>
+                        <label class="fx-col-lbl fx-col-lbl-ok mb-0">
+                            <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i> Assigned to Role: <?= Html::encode($roleName) ?>
                         </label>
-                        <span class="badge bg-success-subtle text-success rounded-pill" id="count-assigned">0 items</span>
+                        <span class="fx-pill fx-pill-ok" id="count-assigned">0 items</span>
                     </div>
                     <div class="input-group input-group-sm mb-2">
-                        <span class="input-group-text bg-white text-muted border-end-0"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <span class="input-group-text bg-white text-muted border-end-0"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
                         <input type="text" class="form-control border-start-0 search-box" data-target="assigned" placeholder="Search assigned items...">
                     </div>
-                    <select multiple size="20" class="form-select font-monospace small list-box" data-target="assigned" style="height: 420px; border-radius: 12px;">
+                    <select multiple size="20" class="form-select font-monospace small list-box" data-target="assigned">
                     </select>
                 </div>
             </div>
         </div>
     </div>
-
 </div>
 
 <script>
