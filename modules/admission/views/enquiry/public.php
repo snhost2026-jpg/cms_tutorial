@@ -26,7 +26,7 @@ $this->params['breadcrumbs'] = Yii::$app->user->isGuest
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .6rem 1.15rem; min-height: 42px; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .6rem 1.15rem; min-height: 42px; }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .4rem .8rem; min-height: 36px; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
@@ -38,7 +38,7 @@ $this->params['breadcrumbs'] = Yii::$app->user->isGuest
     --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
     --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
 }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
 .fx-public-hero {
     padding: 1.75rem 2rem;
     background: var(--fx-brand-soft);

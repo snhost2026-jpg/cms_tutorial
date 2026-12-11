@@ -23,7 +23,7 @@ $this->params['breadcrumbs'] = [$this->title];
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .6rem 1.15rem; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .6rem 1.15rem; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
     --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
@@ -33,7 +33,7 @@ $this->params['breadcrumbs'] = [$this->title];
     --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
     --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
 }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); padding: 2.5rem 2rem; text-align: center; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); padding: 2.5rem 2rem; text-align: center; }
 .fx-ref-box { display: inline-block; padding: .85rem 1.5rem; margin-bottom: 1.5rem; border: 1px solid var(--fx-brand-line); border-radius: 12px; background: var(--fx-brand-soft); }
 .fx-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.35rem; font-weight: 700; color: var(--fx-brand); }
 </style>
