@@ -25,17 +25,19 @@ $empty = static fn(string $icon, string $text): string =>
 ?>
 
 <style>
-.hx{--hx-pri:#5b3fd9;--hx-pri-d:#4a31b8;--hx-pri-s:#f1eeff;--hx-ink:#1b1b3a;--hx-sub:#6b6a80;--hx-line:#e8e6f0;--hx-soft:#f8f7fc;--hx-ok:#0e9f6e;--hx-ok-s:#e6f7ef;--hx-warn:#d97706;--hx-warn-s:#fef3e2;--hx-bad:#e11d48;--hx-bad-s:#ffe9ee;--hx-sky:#0284c7;--hx-sky-s:#e6f4fb;--hx-r:18px;--hx-shadow:0 1px 3px rgba(27,27,58,.05),0 4px 16px rgba(27,27,58,.03);color:var(--hx-ink);font-feature-settings:"tnum" 1}
+.hx{--hx-pri:#5b3fd9;--hx-pri-d:#4a31b8;--hx-pri-s:#f1eeff;--hx-ink:#1b1b3a;--hx-sub:#6b6a80;--hx-line:#e8e6f0;--hx-soft:#faf8f4;--hx-cream:#fffdf8;--hx-warm:#fef3e2;--hx-warm-ink:#9a5b13;--hx-ok:#0e9f6e;--hx-ok-s:#e6f7ef;--hx-warn:#d97706;--hx-warn-s:#fef3e2;--hx-bad:#e11d48;--hx-bad-s:#ffe9ee;--hx-sky:#0284c7;--hx-sky-s:#e6f4fb;--hx-r:20px;--hx-shadow:0 4px 20px rgba(85,68,48,.05),0 1px 3px rgba(27,27,58,.04);color:var(--hx-ink);font-feature-settings:"tnum" 1}
 .hx *{box-sizing:border-box}
 .hx a{text-decoration:none}
 .hx *:focus-visible{outline:2px solid var(--hx-pri);outline-offset:2px}
-.hx-top{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;margin-bottom:20px;padding:22px 24px;background:#fff;border:1px solid var(--hx-line);border-radius:var(--hx-r);box-shadow:var(--hx-shadow)}
-.hx-top::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--hx-pri),#8b5cf6,#0e9f6e)}
-.hx-av{width:64px;height:64px;border-radius:18px;flex-shrink:0;object-fit:cover;display:grid;place-items:center;color:#fff;font-weight:700;font-size:25px;background:linear-gradient(135deg,#5b3fd9,#8b5cf6);box-shadow:0 8px 20px rgba(91,63,217,.26)}
-.hx-hello{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hx-pri)}
-.hx-name{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:3px 0 0;line-height:1.2}
-.hx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--hx-sub)}
-.hx-meta i{margin-right:6px;opacity:.72}
+.hx-top{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px;margin-bottom:20px;padding:24px 26px;background:radial-gradient(640px 220px at 95% -15%,rgba(251,191,36,.16),transparent 65%),radial-gradient(520px 220px at 5% 110%,rgba(91,63,217,.10),transparent 60%),linear-gradient(135deg,var(--hx-cream) 0%,#f6f3ff 65%,#eef8ff 100%);border:1px solid #e6e1f2;border-radius:var(--hx-r);box-shadow:var(--hx-shadow)}
+.hx-top::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(91,63,217,.10) 1px,transparent 1.2px);background-size:20px 20px;mask-image:linear-gradient(120deg,transparent 35%,#000);-webkit-mask-image:linear-gradient(120deg,transparent 35%,#000);pointer-events:none}
+.hx-top>*{position:relative;z-index:1}
+.hx-av{width:68px;height:68px;border-radius:20px;flex-shrink:0;object-fit:cover;display:grid;place-items:center;color:#fff;font-weight:700;font-size:26px;background:linear-gradient(135deg,#5b3fd9,#8b5cf6);box-shadow:0 8px 20px rgba(91,63,217,.22);border:3px solid #fff}
+.hx-hello{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hx-pri);background:#fff;border:1px solid #e6e1f2;padding:3px 10px;border-radius:999px}
+.hx-name{font-size:25px;font-weight:700;letter-spacing:-.02em;margin:7px 0 0;line-height:1.2}
+.hx-study-note{margin:6px 0 0;font-size:13.5px;color:#4a4863;font-weight:500}
+.hx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:12.5px;color:var(--hx-sub)}
+.hx-meta i{margin-right:5px;opacity:.75}
 .hx-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
 .hx-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--hx-ink);background:#fff;border:1px solid var(--hx-line);transition:all .18s ease;cursor:pointer}
 .hx-btn:hover{color:var(--hx-pri);background:var(--hx-pri-s);border-color:#d9d2ff;transform:translateY(-1px)}
@@ -209,6 +211,11 @@ a.hx-kpi:hover .hx-kpi-arrow{opacity:1;color:var(--hx-pri);transform:translateX(
         $upcoming = array_values(array_filter($holidays, static fn($h) => $h['date'] >= $todayDate));
         usort($upcoming, static fn($a, $b) => strcmp($a['date'], $b['date']));
         $nextHolidays = array_slice($upcoming, 0, 3);
+        $studyNote = (int) $exams['openCount'] > 0
+            ? 'You have ' . (int) $exams['openCount'] . ' open exam(s) ready — take a breath and do your best.'
+            : ($todayCount > 0
+                ? $todayCount . ' class(es) on your study planner today. Small steps every day add up.'
+                : 'No classes scheduled today — a great day to review notes at your own pace.');
         ?>
 
         <!-- HEADER -->
@@ -219,8 +226,9 @@ a.hx-kpi:hover .hx-kpi-arrow{opacity:1;color:var(--hx-pri);transform:translateX(
                 <div class="hx-av"><?= Html::encode($initials) ?></div>
             <?php endif; ?>
             <div>
-                <div class="hx-hello"><?= Html::encode($greeting) ?> · <?= date('l, d M Y') ?></div>
+                <div class="hx-hello"><i class="fa-solid fa-sun" aria-hidden="true"></i><?= Html::encode($greeting) ?> · <?= date('l, d M Y') ?></div>
                 <h1 class="hx-name"><?= Html::encode($fullName) ?></h1>
+                <p class="hx-study-note"><?= Html::encode($studyNote) ?></p>
                 <div class="hx-meta">
                     <span><i class="fa-solid fa-book-open"></i><?= Html::encode($course ? $course->name : 'No course') ?></span>
                     <?php if ($batch): ?><span><i class="fa-solid fa-layer-group"></i><?= Html::encode($batch->name) ?></span><?php endif; ?>
@@ -286,7 +294,7 @@ a.hx-kpi:hover .hx-kpi-arrow{opacity:1;color:var(--hx-pri);transform:translateX(
                     <!-- Today -->
                     <div class="tab-pane fade show active" id="hx-today">
                         <?php if (empty($dashboard['todayClasses'])): ?>
-                            <?= $empty('fa-mug-hot', 'No classes scheduled for ' . ($days[$todayDay] ?? 'today') . '.') ?>
+                            <?= $empty('fa-mug-hot', 'No classes scheduled for ' . ($days[$todayDay] ?? 'today') . ' — grab a warm drink and review at your own pace.') ?>
                         <?php else: ?>
                             <div class="hx-list">
                                 <?php foreach ($dashboard['todayClasses'] as $slot): ?>
