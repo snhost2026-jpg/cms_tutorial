@@ -37,7 +37,7 @@ $flashIcons = [
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
     --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
@@ -47,7 +47,7 @@ $flashIcons = [
     --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
     --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
 }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); padding: 1.35rem; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); padding: 1.35rem; }
 .fx-card.is-ok { border-left: 4px solid var(--fx-ok); }
 .fx-card.is-bad { border-left: 4px solid var(--fx-bad); }
 .fx-card.is-neutral { border-left: 4px solid var(--fx-muted); }
@@ -57,7 +57,7 @@ $flashIcons = [
 .fx-tone-bad { background: var(--fx-bad-soft); color: var(--fx-bad-ink); }
 .fx-tone-brand { background: var(--fx-brand-soft); color: var(--fx-brand); }
 .fx-tone-neutral { background: #f3f2f8; color: var(--fx-muted); }
-.fx-opt { padding: .6rem .85rem; border: 1px solid var(--fx-line); border-radius: 10px; background: var(--fx-surface-soft, #f8f7fc); font-size: .85rem; }
+.fx-opt { padding: .6rem .85rem; border: 1px solid var(--fx-line); border-radius: 12px; background: var(--fx-surface-soft, #f8f7fc); font-size: .85rem; }
 .fx-opt.is-correct { background: var(--fx-ok-soft); border-color: #b7e6d1; color: var(--fx-ok-ink); font-weight: 600; }
 .fx-opt.is-wrong { background: var(--fx-bad-soft); border-color: #fbc3d0; color: var(--fx-bad-ink); }
 </style>

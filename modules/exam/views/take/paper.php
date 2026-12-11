@@ -34,7 +34,7 @@ $csrfToken = Yii::$app->request->csrfToken;
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; min-height: 42px; display: inline-flex; align-items: center; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; min-height: 42px; display: inline-flex; align-items: center; }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .4rem .8rem; min-height: 40px; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
@@ -46,9 +46,9 @@ $csrfToken = Yii::$app->request->csrfToken;
     --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
     --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
 }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
 .fx-sticky-top { position: sticky; top: .75rem; z-index: 20; margin-bottom: 1.25rem; }
-.fx-timer-box { padding: .5rem .85rem; border-radius: 10px; background: var(--fx-surface-soft, #f8f7fc); border: 1px solid var(--fx-line); display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; }
+.fx-timer-box { padding: .5rem .85rem; border-radius: 12px; background: var(--fx-surface-soft, #f8f7fc); border: 1px solid var(--fx-line); display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; }
 .fx-q-text { font-size: 1.15rem; font-weight: 600; line-height: 1.55; white-space: pre-line; margin-bottom: 1.5rem; }
 .exam-option-card {
     cursor: pointer;
@@ -72,7 +72,7 @@ $csrfToken = Yii::$app->request->csrfToken;
 .palette-btn {
     width: 42px;
     height: 42px;
-    border-radius: 10px;
+    border-radius: 12px;
     font-weight: 600;
     font-size: .825rem;
     border: 2px solid var(--fx-line);

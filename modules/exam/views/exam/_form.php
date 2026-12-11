@@ -31,7 +31,7 @@ $form = ActiveForm::begin(['options' => ['class' => 'fx-split-form']]);
 .fx-split-form .fx-split-desc { font-size: .84rem; color: var(--fx-muted, #6b6a80); line-height: 1.5; margin: 0; }
 .fx-split-form .fx-split-card {
     background: #fff; border: 1px solid var(--fx-line, #e8e6f0);
-    border-radius: 16px; padding: 1.35rem 1.5rem;
+    border-radius: 18px; padding: 1.35rem 1.5rem;
     box-shadow: 0 1px 3px rgba(27, 27, 58, .05), 0 8px 24px -14px rgba(27, 27, 58, .12);
 }
 .fx-split-form .fx-hr { border: 0; border-top: 1px solid var(--fx-line, #e8e6f0); margin: 1.25rem 0; opacity: 1; }
