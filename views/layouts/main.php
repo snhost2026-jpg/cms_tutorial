@@ -175,6 +175,9 @@ $hasQuickActions = $canAccessStudent || $canAccessFees || $canManageExam || $can
     <?php $this->head() ?>
     <style>
 :root {
+    color-scheme: light;
+    --bs-body-bg: #f8f7fc;
+    --bs-body-color: #1b1b3a;
     --fx-ink: #1b1b3a;
     --fx-muted: #6b6a80;
     --fx-line: #e8e6f0;
@@ -228,6 +231,33 @@ body.crm-body {
 body.crm-body *:focus-visible {
     outline: 2px solid var(--crm-primary);
     outline-offset: 2px;
+}
+
+body.crm-body .form-control,
+body.crm-body .form-select,
+body.crm-body input.form-control,
+body.crm-body select.form-select,
+body.crm-body textarea.form-control {
+    background-color: var(--fx-surface);
+    color: var(--fx-ink);
+    border: 1px solid var(--fx-line);
+    border-radius: 12px;
+}
+body.crm-body .form-control::placeholder {
+    color: var(--fx-muted);
+    opacity: .85;
+}
+body.crm-body .form-control:focus,
+body.crm-body .form-select:focus {
+    background-color: var(--fx-surface);
+    color: var(--fx-ink);
+    border-color: var(--fx-brand);
+    box-shadow: 0 0 0 3px var(--fx-brand-soft);
+}
+body.crm-body .form-control:disabled,
+body.crm-body .form-select:disabled {
+    background-color: #f3f2f8;
+    color: var(--fx-muted);
 }
 
 .crm-skip {
