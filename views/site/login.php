@@ -31,14 +31,14 @@ $this->title = 'Login - ' . Yii::$app->name;
 
 .fx-login .form-label, .fx-login .control-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .3rem; }
 .fx-login .form-control {
-    border: 1px solid var(--fx-line); border-radius: 10px;
+    border: 1px solid var(--fx-line); border-radius: 12px;
     font-size: .9rem; color: var(--fx-ink); padding: .55rem .8rem;
 }
 .fx-login .form-control:focus { border-color: var(--fx-brand); box-shadow: 0 0 0 3px var(--fx-brand-soft); }
 .fx-login .help-block { font-size: .76rem; color: var(--fx-bad-ink); margin-top: .25rem; }
 
 .fx-login .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .58rem 1rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
 }
 .fx-login .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
@@ -56,8 +56,8 @@ $this->title = 'Login - ' . Yii::$app->name;
 </style>
 
 <div class="fx-login site-login">
-    <h2 class="fx-login-title"><?= Html::encode(Yii::$app->name) ?> Login</h2>
-    <p class="fx-login-sub">Enter your credentials to continue</p>
+    <h2 class="fx-login-title">Welcome back</h2>
+    <p class="fx-login-sub">Sign in to <?= Html::encode(Yii::$app->name) ?> to continue</p>
 
     <?php if (Yii::$app->session->hasFlash('error')): ?>
         <div class="fx-login-alert fx-login-alert-bad" role="alert">
@@ -107,7 +107,7 @@ $this->title = 'Login - ' . Yii::$app->name;
             <?= $form->field($model, 'rememberMe')->checkbox() ?>
 
             <div class="form-group mt-3 mb-0">
-                <?= Html::submitButton('Login', ['class' => 'btn btn-primary w-100']) ?>
+                <?= Html::submitButton('Sign in', ['class' => 'btn btn-primary w-100']) ?>
             </div>
 
         <?php ActiveForm::end(); ?>

@@ -69,7 +69,7 @@ $this->registerJs($this->render('_script.js'));
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .68rem; }
@@ -96,7 +96,7 @@ $this->registerJs($this->render('_script.js'));
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow); padding: 1.25rem;
+    border-radius: 18px; box-shadow: var(--fx-shadow); padding: 1.25rem;
 }
 .fx-box {
     background: var(--fx-surface-soft); border: 1px solid var(--fx-line);
@@ -107,7 +107,7 @@ $this->registerJs($this->render('_script.js'));
     border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;
     display: flex; align-items: flex-start; gap: .85rem;
 }
-.fx .list { height: 380px; font-size: 13px; border-radius: 10px; border: 1px solid var(--fx-line); }
+.fx .list { height: 380px; font-size: 13px; border-radius: 12px; border: 1px solid var(--fx-line); }
 .fx .spinner-icon { display: none; }
 </style>
 

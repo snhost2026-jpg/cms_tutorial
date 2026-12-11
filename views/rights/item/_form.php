@@ -31,7 +31,7 @@ $this->registerJs($js);
 .fx-item-form .fx-card {
     background: var(--fx-surface, #ffffff);
     border: 1px solid var(--fx-line, #e8e6f0);
-    border-radius: 16px;
+    border-radius: 18px;
     box-shadow: var(--fx-shadow, 0 1px 2px rgba(27, 27, 58, .04));
 }
 .fx-item-form .fx-card-b { padding: 1.25rem; }
@@ -42,7 +42,7 @@ $this->registerJs($js);
 }
 .fx-item-form .form-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink, #1b1b3a); margin-bottom: .3rem; }
 .fx-item-form .form-control {
-    border: 1px solid var(--fx-line, #e8e6f0); border-radius: 10px;
+    border: 1px solid var(--fx-line, #e8e6f0); border-radius: 12px;
     font-size: .88rem; color: var(--fx-ink, #1b1b3a);
 }
 .fx-item-form .form-control:focus {

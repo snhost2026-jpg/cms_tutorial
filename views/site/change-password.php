@@ -40,7 +40,7 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx-sub { font-size: .9rem; color: var(--fx-muted); margin: .25rem 0 0; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
@@ -48,7 +48,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow);
+    border-radius: 18px; box-shadow: var(--fx-shadow);
 }
 .fx-card-h { padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
 .fx-card-t { font-size: .95rem; font-weight: 700; margin: 0; color: var(--fx-ink); }
@@ -56,7 +56,7 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx-card-f {
     display: flex; justify-content: flex-end; gap: .6rem;
     padding: 1rem 1.25rem; border-top: 1px solid var(--fx-line); background: var(--fx-surface-soft);
-    border-radius: 0 0 16px 16px;
+    border-radius: 0 0 18px 18px;
 }
 
 .fx-alert {
@@ -68,7 +68,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 .fx .form-label, .fx .control-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .3rem; }
 .fx .form-control {
-    border: 1px solid var(--fx-line); border-radius: 10px;
+    border: 1px solid var(--fx-line); border-radius: 12px;
     font-size: .88rem; color: var(--fx-ink);
 }
 .fx .form-control:focus { border-color: var(--fx-brand); box-shadow: 0 0 0 3px var(--fx-brand-soft); }
@@ -85,12 +85,6 @@ $this->params['breadcrumbs'][] = $this->title;
         <h1 class="fx-title"><?= Html::encode($this->title) ?></h1>
         <p class="fx-sub">Update your account password to keep your access secure.</p>
     </div>
-
-    <?php if (Yii::$app->session->hasFlash('success')): ?>
-        <div class="fx-alert fx-alert-success" role="alert">
-            <span><?= Yii::$app->session->getFlash('success') ?></span>
-        </div>
-    <?php endif; ?>
 
     <div class="fx-card">
         <div class="fx-card-h">

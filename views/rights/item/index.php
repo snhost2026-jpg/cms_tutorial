@@ -65,7 +65,7 @@ unset($rules[RouteRule::RULE_NAME]);
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .68rem; }
@@ -78,7 +78,7 @@ unset($rules[RouteRule::RULE_NAME]);
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow); overflow: hidden;
+    border-radius: 18px; box-shadow: var(--fx-shadow); overflow: hidden;
 }
 .fx-table { width: 100%; margin-bottom: 0; border-collapse: separate; border-spacing: 0; }
 .fx-table thead th {

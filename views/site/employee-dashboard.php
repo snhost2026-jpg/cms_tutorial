@@ -24,7 +24,7 @@ $empty = static fn(string $icon, string $text): string =>
 ?>
 
 <style>
-.hx{--hx-pri:#5b3fd9;--hx-pri-d:#4a31b8;--hx-pri-s:#f1eeff;--hx-ink:#1b1b3a;--hx-sub:#6b6a80;--hx-line:#e8e6f0;--hx-soft:#f8f7fc;--hx-ok:#0e9f6e;--hx-ok-s:#e6f7ef;--hx-warn:#d97706;--hx-warn-s:#fef3e2;--hx-bad:#e11d48;--hx-bad-s:#ffe9ee;--hx-sky:#0284c7;--hx-sky-s:#e6f4fb;--hx-r:16px;--hx-shadow:0 1px 3px rgba(27,27,58,.05),0 4px 16px rgba(27,27,58,.03);color:var(--hx-ink);font-feature-settings:"tnum" 1}
+.hx{--hx-pri:#5b3fd9;--hx-pri-d:#4a31b8;--hx-pri-s:#f1eeff;--hx-ink:#1b1b3a;--hx-sub:#6b6a80;--hx-line:#e8e6f0;--hx-soft:#f8f7fc;--hx-ok:#0e9f6e;--hx-ok-s:#e6f7ef;--hx-warn:#d97706;--hx-warn-s:#fef3e2;--hx-bad:#e11d48;--hx-bad-s:#ffe9ee;--hx-sky:#0284c7;--hx-sky-s:#e6f4fb;--hx-r:18px;--hx-shadow:0 1px 3px rgba(27,27,58,.05),0 4px 16px rgba(27,27,58,.03);color:var(--hx-ink);font-feature-settings:"tnum" 1}
 .hx *{box-sizing:border-box}
 .hx a{text-decoration:none}
 .hx *:focus-visible{outline:2px solid var(--hx-pri);outline-offset:2px}
@@ -36,7 +36,7 @@ $empty = static fn(string $icon, string $text): string =>
 .hx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--hx-sub)}
 .hx-meta i{margin-right:6px;opacity:.72}
 .hx-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
-.hx-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--hx-ink);background:#fff;border:1px solid var(--hx-line);transition:all .18s ease;cursor:pointer}
+.hx-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--hx-ink);background:#fff;border:1px solid var(--hx-line);transition:all .18s ease;cursor:pointer}
 .hx-btn:hover{color:var(--hx-pri);background:var(--hx-pri-s);border-color:#d9d2ff;transform:translateY(-1px)}
 .hx-btn-pri{color:#fff;background:var(--hx-pri);border-color:var(--hx-pri);box-shadow:0 4px 12px rgba(91,63,217,.24)}
 .hx-btn-pri:hover{color:#fff;background:var(--hx-pri-d);border-color:var(--hx-pri-d)}
