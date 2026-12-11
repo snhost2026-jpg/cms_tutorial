@@ -71,7 +71,7 @@ if ($summary['pending_refunds'] > 0) {
 }
 
 /* Buttons: one solid primary, everything else quiet */
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .75rem; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand);
@@ -104,14 +104,14 @@ if ($summary['pending_refunds'] > 0) {
 .fx-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 /* Cards */
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); }
 
 /* KPI tiles */
 .fx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .fx-kpi { padding: 1.25rem 1.25rem 1.1rem; }
 .fx-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .fx-kpi-label { color: var(--fx-muted); font-size: .8rem; font-weight: 600; }
-.fx-kpi-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; font-size: .85rem; }
+.fx-kpi-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 12px; font-size: .85rem; }
 .fx-kpi-value { margin: .6rem 0 .35rem; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
 .fx-kpi-value.is-bad { color: var(--fx-bad-ink); }
 .fx-kpi-meta { color: var(--fx-muted); font-size: .8rem; line-height: 1.45; }

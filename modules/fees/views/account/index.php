@@ -47,7 +47,7 @@ $accountPill = static function (string $status): array {
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .75rem; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
@@ -66,7 +66,7 @@ $accountPill = static function (string $status): array {
 .fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
 .fx-sub { margin: 0; max-width: 46rem; color: var(--fx-muted); font-size: .925rem; }
 .fx-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 3px rgba(27, 27, 58, .05), 0 4px 16px rgba(27, 27, 58, .03); }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 3px rgba(27, 27, 58, .05), 0 4px 16px rgba(27, 27, 58, .03); }
 .fx-toolbar { padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); background: #fcfbfe; }
 .fx-toolbar .form-label { color: var(--fx-muted); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .3rem; }
 .fx-table-card { overflow: hidden; }

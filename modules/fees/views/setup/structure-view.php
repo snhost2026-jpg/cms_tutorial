@@ -38,7 +38,7 @@ $balanced = $structure->isInstallmentScheduleBalanced();
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .75rem; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
@@ -62,7 +62,7 @@ $balanced = $structure->isInstallmentScheduleBalanced();
     background: var(--fx-warn-soft); color: var(--fx-warn-ink);
     font-size: .875rem;
 }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); overflow: hidden; }
 .fx-card-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .95rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
 .fx-card-head h2 { margin: 0; font-size: .95rem; font-weight: 700; }
 .fx-subform { padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--fx-line); background: #faf9fd; }

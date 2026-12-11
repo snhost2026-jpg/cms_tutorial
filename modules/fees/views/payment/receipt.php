@@ -33,7 +33,7 @@ $info = ($acc && $acc->student) ? $acc->student->info : null;
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
     --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
@@ -50,7 +50,7 @@ $info = ($acc && $acc->student) ? $acc->student->info : null;
     margin: 0 auto;
     background: #fff;
     border: 1px solid var(--fx-line);
-    border-radius: 16px;
+    border-radius: 18px;
     box-shadow: 0 1px 2px rgba(27, 27, 58, .04);
     padding: 2.25rem;
 }
