@@ -41,7 +41,7 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .68rem; }
@@ -52,7 +52,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow);
+    border-radius: 18px; box-shadow: var(--fx-shadow);
 }
 .fx-card-h { padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
 .fx-card-t { font-size: .95rem; font-weight: 700; margin: 0; color: var(--fx-ink); }
@@ -60,7 +60,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 .fx .form-label, .fx .control-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .3rem; }
 .fx .form-control, .fx .form-select {
-    border: 1px solid var(--fx-line); border-radius: 10px;
+    border: 1px solid var(--fx-line); border-radius: 12px;
     font-size: .88rem; color: var(--fx-ink);
 }
 .fx .form-control:focus, .fx .form-select:focus {

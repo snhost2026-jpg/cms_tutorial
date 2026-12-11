@@ -51,7 +51,7 @@ $this->title = 'User Management';
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .65rem; }
@@ -68,7 +68,7 @@ $this->title = 'User Management';
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: 0 1px 3px rgba(27, 27, 58, .05), 0 8px 24px -14px rgba(27, 27, 58, .12);
+    border-radius: 18px; box-shadow: 0 1px 3px rgba(27, 27, 58, .05), 0 8px 24px -14px rgba(27, 27, 58, .12);
     overflow: hidden;
 }
 .fx-toolbar { padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); background: var(--fx-surface); }
@@ -81,7 +81,7 @@ $this->title = 'User Management';
     text-transform: uppercase; letter-spacing: .04em; margin-bottom: .3rem;
 }
 .fx .form-control, .fx .form-select {
-    border: 1px solid var(--fx-line); border-radius: 10px;
+    border: 1px solid var(--fx-line); border-radius: 12px;
     font-size: .86rem; color: var(--fx-ink); background-color: var(--fx-surface);
 }
 .fx .form-control:focus, .fx .form-select:focus {
@@ -121,7 +121,7 @@ $this->title = 'User Management';
     font-size: .82rem; font-weight: 600; padding: .35rem .7rem;
 }
 .fx .page-item.active .page-link { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
-.fx-modal-content { border-radius: 16px; border: 1px solid var(--fx-line); }
+.fx-modal-content { border-radius: 18px; border: 1px solid var(--fx-line); }
 .fx-modal-footer {
     border-top: 1px solid var(--fx-line); background: var(--fx-surface-soft);
     padding: .75rem 1.25rem; border-radius: 0 0 16px 16px;

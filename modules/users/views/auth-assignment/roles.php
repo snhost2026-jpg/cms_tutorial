@@ -47,7 +47,7 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .68rem; }
@@ -70,7 +70,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow); overflow: hidden;
+    border-radius: 18px; box-shadow: var(--fx-shadow); overflow: hidden;
 }
 .fx-card-h {
     display: flex; align-items: center; justify-content: space-between; gap: .75rem;
@@ -106,7 +106,7 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx-pill-info    { background: var(--fx-info-soft); color: var(--fx-info-ink); border-color: var(--fx-info); }
 .fx-pill-neutral { background: var(--fx-neutral-soft); color: var(--fx-muted); border-color: var(--fx-line); }
 
-.fx-modal-content { border-radius: 16px; border: 1px solid var(--fx-line); }
+.fx-modal-content { border-radius: 18px; border: 1px solid var(--fx-line); }
 .fx-modal-footer {
     border-top: 1px solid var(--fx-line); background: var(--fx-surface-soft);
     padding: .75rem 1.25rem; border-radius: 0 0 16px 16px;

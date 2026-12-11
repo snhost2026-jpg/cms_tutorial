@@ -23,7 +23,7 @@ use yii\widgets\ActiveForm;
 }
 .fx-aa-search .form-control {
     border: 1px solid var(--fx-line);
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: .86rem;
     color: var(--fx-ink);
 }

@@ -47,7 +47,7 @@ $this->params['breadcrumbs'][] = $this->title;
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
@@ -59,7 +59,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow); overflow: hidden;
+    border-radius: 18px; box-shadow: var(--fx-shadow); overflow: hidden;
 }
 .fx-dl { width: 100%; margin-bottom: 0; border-collapse: collapse; }
 .fx-dl th {
