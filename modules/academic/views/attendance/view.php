@@ -68,7 +68,7 @@ $statusPillMap = [
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
@@ -84,14 +84,14 @@ $statusPillMap = [
 @media (max-width: 575px) { .fx-kpis { grid-template-columns: 1fr; } }
 .fx-kpi {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; padding: 1rem 1.15rem; box-shadow: var(--fx-shadow);
+    border-radius: 18px; padding: 1rem 1.15rem; box-shadow: var(--fx-shadow);
 }
 .fx-kpi-lbl { font-size: .76rem; font-weight: 600; color: var(--fx-muted); }
 .fx-kpi-val { font-size: 1.45rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin-top: .2rem; color: var(--fx-ink); }
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow); overflow: hidden;
+    border-radius: 18px; box-shadow: var(--fx-shadow); overflow: hidden;
 }
 .fx-table { width: 100%; margin-bottom: 0; border-collapse: separate; border-spacing: 0; }
 .fx-table thead th {
