@@ -52,7 +52,7 @@ $this->params['breadcrumbs'][] = 'Update';
 .fx-sub { font-size: .9rem; color: var(--fx-muted); margin: .25rem 0 0; }
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }

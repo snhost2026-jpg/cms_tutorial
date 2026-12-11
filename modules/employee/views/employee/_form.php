@@ -31,7 +31,7 @@ use yii\widgets\ActiveForm;
 .fx-emp-form .fx-split-card {
     background: var(--fx-surface, #ffffff);
     border: 1px solid var(--fx-line, #e8e6f0);
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 1.35rem 1.5rem;
     box-shadow: 0 1px 3px rgba(27, 27, 58, .05), 0 8px 24px -14px rgba(27, 27, 58, .12);
 }
@@ -41,7 +41,7 @@ use yii\widgets\ActiveForm;
 }
 .fx-emp-form .form-control,
 .fx-emp-form .form-select {
-    border: 1px solid var(--fx-line, #e8e6f0); border-radius: 10px;
+    border: 1px solid var(--fx-line, #e8e6f0); border-radius: 12px;
     font-size: .88rem; color: var(--fx-ink, #1b1b3a);
 }
 .fx-emp-form .form-control:focus,

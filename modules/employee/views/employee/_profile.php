@@ -50,7 +50,7 @@ $val = static function ($v): string {
 .fx-prof *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
 .fx-prof-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow); overflow: hidden;
+    border-radius: 18px; box-shadow: var(--fx-shadow); overflow: hidden;
 }
 .fx-prof-hero {
     padding: 1.5rem 1.25rem; text-align: center;
