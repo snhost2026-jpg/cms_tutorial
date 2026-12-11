@@ -114,3 +114,16 @@ Generated on branch `redesign/structure` prior to any structural redesign edits.
   1. `fees/payment/adjustments` — `Error: Class "app\modules\fees\controllers\ActiveDataProvider" not found`
   2. `fees/payment/refunds` — `Error: Class "app\modules\fees\controllers\ActiveDataProvider" not found`
   3. `fees/setup/structures` — `UnknownMethodException: Calling unknown method: app\modules\fees\models\FeeStructureSearch::modelOptions()`
+
+## 6. Full-Site Branch Verification (`redesign/full-site`)
+
+### `config/web.php` Shell & Access Summary
+- **Global access filter**: `mdm\admin\components\AccessControl` with `allowActions`: `site/*`, `login`, `logout`, `enquiry`, `admission/enquiry/public`, `admission/enquiry/success` (plus `debug/*`, `gii/*` in `YII_ENV_DEV`).
+- **Mailer**: `yii\symfonymailer\Mailer` (`viewPath => '@app/mail'`, `mail/layouts/html.php`, `mail/layouts/text.php`).
+- **Error action**: `site/error` (`views/site/error.php`).
+- **Layout permission flags in `views/layouts/main.php`**: `$canAccessUsersAndRights`, `$canAccessCourse`, `$canAccessAttendance`, `$canAccessTimetable`, `$canAccessEmployee`, `$canAccessStudent`, `$canAccessFees`, `$canManageExam`, `$canTakeExam`, `$canAccessAdmission`, `$isPublicMinimal`.
+- **Legacy CSS files in `web/css/`**: `site.css`, `crm-premium.css` (left untouched per no-global-CSS rule).
+
+### Baseline Test Runs (before `redesign/full-site` edits)
+- **Codeception Unit (`php vendor/bin/codecept run Unit widgets/AlertTest`)**: `OK (14 tests, 84 assertions)`.
+- **Smoke Script (`php tests/smoke_routes.php`)**: `224 checks, 3 failures` (221 pass; 3 pre-existing controller/model errors in `fees/payment/adjustments`, `fees/payment/refunds`, `fees/setup/structures` logged in `docs/redesign-needs-approval.md`). Saved to `docs/smoke_baseline_output.txt`.
