@@ -26,7 +26,7 @@ $this->params['breadcrumbs'][] = 'Update';
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
 .fx .btn-sm { border-radius: 8px; font-size: .78rem; padding: .3rem .65rem; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
@@ -43,7 +43,7 @@ $this->params['breadcrumbs'][] = 'Update';
 .fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
 .fx-sub { margin: 0; color: var(--fx-muted); font-size: .925rem; }
 .fx-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); margin-bottom: 1.25rem; overflow: hidden; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); margin-bottom: 1.25rem; overflow: hidden; }
 .fx-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .95rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
 .fx-card-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
 .fx-card-body { padding: 1.25rem; }

@@ -81,7 +81,7 @@ $contextParams = array_filter([
 .fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .fx .btn {
-    border-radius: 10px; font-weight: 600; font-size: .875rem;
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .7rem; }
@@ -94,7 +94,7 @@ $contextParams = array_filter([
 
 .fx-card {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; box-shadow: var(--fx-shadow);
+    border-radius: 18px; box-shadow: var(--fx-shadow);
 }
 .fx-card-h {
     display: flex; align-items: center; justify-content: space-between; gap: .75rem;
@@ -111,7 +111,7 @@ $contextParams = array_filter([
 @media (max-width: 575px) { .fx-kpis { grid-template-columns: 1fr; } }
 .fx-kpi {
     background: var(--fx-surface); border: 1px solid var(--fx-line);
-    border-radius: 16px; padding: 1rem 1.15rem; box-shadow: var(--fx-shadow);
+    border-radius: 18px; padding: 1rem 1.15rem; box-shadow: var(--fx-shadow);
     display: flex; align-items: center; gap: .85rem;
 }
 .fx-kpi-ico {
@@ -131,7 +131,7 @@ $contextParams = array_filter([
     text-transform: uppercase; letter-spacing: .04em; margin-bottom: .3rem;
 }
 .fx .form-control, .fx .form-select {
-    border: 1px solid var(--fx-line); border-radius: 10px;
+    border: 1px solid var(--fx-line); border-radius: 12px;
     font-size: .86rem; color: var(--fx-ink); background-color: var(--fx-surface);
 }
 .fx .form-control:focus, .fx .form-select:focus {
@@ -213,7 +213,7 @@ $contextParams = array_filter([
 .tt-day-add:hover { background: var(--fx-brand-soft); color: var(--fx-brand-dark); }
 
 .tt-slot-card {
-    border-radius: 10px;
+    border-radius: 12px;
     padding: .55rem .65rem;
     margin-bottom: .4rem;
     border: 1px solid var(--fx-line);
@@ -236,7 +236,7 @@ $contextParams = array_filter([
 
 .tt-empty-add {
     display: flex; align-items: center; justify-content: center;
-    min-height: 58px; border-radius: 10px;
+    min-height: 58px; border-radius: 12px;
     border: 1px dashed transparent; color: transparent;
     text-decoration: none; font-size: .78rem; font-weight: 600;
     transition: all .15s ease;
@@ -255,7 +255,7 @@ $contextParams = array_filter([
 
 .fx-empty { padding: 3rem 1.25rem; text-align: center; }
 .fx-empty-ico {
-    width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 1rem;
+    width: 56px; height: 56px; border-radius: 18px; margin: 0 auto 1rem;
     background: var(--fx-brand-soft); color: var(--fx-brand);
     display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem;
 }

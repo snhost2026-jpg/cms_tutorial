@@ -38,7 +38,7 @@ $isActive = (int) $model->status === CoachingTimetable::STATUS_ACTIVE;
     font-variant-numeric: tabular-nums;
 }
 .fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
-.fx .btn { border-radius: 10px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
 .fx .btn-primary {
     --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
     --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
@@ -53,7 +53,7 @@ $isActive = (int) $model->status === CoachingTimetable::STATUS_ACTIVE;
 .fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
 .fx-sub { margin: 0; color: var(--fx-muted); font-size: .925rem; }
 .fx-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); padding: 1.5rem; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); padding: 1.5rem; }
 .fx-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .28rem .7rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
 .fx-tone-ok { background: var(--fx-ok-soft); color: var(--fx-ok-ink); }
 .fx-tone-brand { background: var(--fx-brand-soft); color: var(--fx-brand); }
