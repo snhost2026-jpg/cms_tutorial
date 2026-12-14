@@ -42,6 +42,16 @@ class Alert extends \yii\bootstrap5\Widget
         'warning' => 'alert-warning'
     ];
     /**
+     * @var array<string, string>
+     */
+    private array $iconMap = [
+        'error'   => 'fa-circle-exclamation',
+        'danger'  => 'fa-circle-exclamation',
+        'success' => 'fa-circle-check',
+        'info'    => 'fa-circle-info',
+        'warning' => 'fa-triangle-exclamation',
+    ];
+    /**
      * @var array the options for rendering the close button tag.
      * Array will be passed to [[\yii\bootstrap\Alert::closeButton]].
      */
@@ -58,19 +68,28 @@ class Alert extends \yii\bootstrap5\Widget
         }
 
         $appendClass = isset($this->options['class']) ? ' ' . $this->options['class'] : '';
+        $toneMap = [
+            'error'   => 'danger',
+            'danger'  => 'danger',
+            'success' => 'success',
+            'info'    => 'info',
+            'warning' => 'warning',
+        ];
 
         foreach (array_keys($this->alertTypes) as $type) {
             $flash = $session->getFlash($type);
 
             foreach ((array) $flash as $i => $message) {
+                $icon = $this->iconMap[$type] ?? 'fa-circle-info';
+                $tone = $toneMap[$type] ?? 'info';
                 echo BootstrapAlert::widget(
                     [
-                        'body' => $message,
+                        'body' => '<i class="fa-solid ' . $icon . '" aria-hidden="true"></i><span>' . $message . '</span>',
                         'closeButton' => $this->closeButton,
                         'options' => [
                             ...$this->options,
                             'id' => $this->getId() . '-' . $type . '-' . $i,
-                            'class' => $this->alertTypes[$type] . $appendClass
+                            'class' => $this->alertTypes[$type] . ' fx-flash fx-flash-' . $tone . $appendClass
                         ],
                     ],
                 );

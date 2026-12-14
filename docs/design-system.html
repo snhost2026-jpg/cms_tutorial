@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scholar Design System Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+    --fx-ink: #1b1b3a; --fx-muted: #6b6a80; --fx-line: #e8e6f0;
+    --fx-bg: #f8f7fc; --fx-surface: #ffffff;
+    --fx-brand: #5b3fd9; --fx-brand-dark: #4a31b8; --fx-brand-soft: #f1eeff; --fx-brand-line: #d9d2ff;
+    --fx-ok: #0e9f6e; --fx-ok-soft: #e6f7ef; --fx-ok-ink: #046c4e;
+    --fx-warn: #d97706; --fx-warn-soft: #fef3e2; --fx-warn-ink: #92400e;
+    --fx-bad: #e11d48; --fx-bad-soft: #ffe9ee; --fx-bad-ink: #9f1239;
+    --fx-info: #0284c7; --fx-info-soft: #e6f4fb; --fx-info-ink: #075985;
+    --fx-shadow: 0 1px 2px rgba(27, 27, 58, .04);
+}
+body {
+    margin: 0; background: var(--fx-bg); color: var(--fx-ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: .95rem; line-height: 1.6; font-variant-numeric: tabular-nums;
+}
+*:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.ds-wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+.fx-eyebrow { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--fx-brand); }
+.fx-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; margin: 4px 0; }
+.fx-sub { color: var(--fx-muted); margin: 0; }
+.fx-card { background: var(--fx-surface); border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: var(--fx-shadow); padding: 24px; margin-bottom: 20px; }
+.ds-sec-title { font-size: 1.05rem; font-weight: 600; margin: 0 0 14px; }
+.btn { border-radius: 12px; font-weight: 600; padding: .55rem 1.05rem; transition: all .18s ease; }
+.btn-sm { border-radius: 8px; padding: .35rem .7rem; font-size: .8rem; }
+.btn-primary { --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark); }
+.btn-ghost { background: #fff; border: 1px solid var(--fx-line); color: var(--fx-ink); }
+.btn-ghost:hover { background: var(--fx-brand-soft); border-color: var(--fx-brand-line); color: var(--fx-brand); }
+.btn-ghost-danger { background: #fff; border: 1px solid var(--fx-line); color: var(--fx-bad-ink); }
+.btn-ghost-danger:hover { background: var(--fx-bad-soft); border-color: var(--fx-bad); color: var(--fx-bad-ink); }
+.form-control, .form-select { border-radius: 12px; border: 1px solid var(--fx-line); padding: .55rem .85rem; }
+.form-control:focus, .form-select:focus { border-color: var(--fx-brand); box-shadow: 0 0 0 3px var(--fx-brand-soft); }
+.fx-pill { display: inline-flex; align-items: center; gap: 6px; padding: .24rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.fx-tone-ok { background: var(--fx-ok-soft); color: var(--fx-ok-ink); }
+.fx-tone-warn { background: var(--fx-warn-soft); color: var(--fx-warn-ink); }
+.fx-tone-bad { background: var(--fx-bad-soft); color: var(--fx-bad-ink); }
+.fx-tone-info { background: var(--fx-info-soft); color: var(--fx-info-ink); }
+.fx-tone-neutral { background: #f3f2f8; color: var(--fx-muted); }
+.fx-flash { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 12px 16px; border: 1px solid var(--fx-line); margin-bottom: 10px; font-weight: 500; }
+.fx-flash-success { background: var(--fx-ok-soft); color: var(--fx-ok-ink); }
+.fx-flash-danger { background: var(--fx-bad-soft); color: var(--fx-bad-ink); }
+.fx-flash-warning { background: var(--fx-warn-soft); color: var(--fx-warn-ink); }
+.fx-flash-info { background: var(--fx-info-soft); color: var(--fx-info-ink); }
+.fx-empty { text-align: center; padding: 2.5rem 1rem; color: var(--fx-muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="ds-wrap">
+    <div class="mb-4">
+        <div class="fx-eyebrow">Scholar Design System</div>
+        <h1 class="fx-title">Friendly &amp; Welcoming UI Kit</h1>
+        <p class="fx-sub">Plus Jakarta Sans · 12px/18px/999px radii · Semantic Scholar tokens</p>
+    </div>
+
+    <div class="fx-card">
+        <h2 class="ds-sec-title">Buttons &amp; Actions</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary">Save changes</button>
+            <button class="btn btn-ghost">Cancel</button>
+            <button class="btn btn-ghost-danger"><i class="fa-regular fa-trash-can me-1" aria-hidden="true"></i>Delete</button>
+            <button class="btn btn-ghost btn-sm" aria-label="Edit record"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>
+            <button class="btn btn-primary" disabled>Saving…</button>
+        </div>
+    </div>
+
+    <div class="fx-card">
+        <h2 class="ds-sec-title">Status Pills &amp; Alerts</h2>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="fx-pill fx-tone-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Paid</span>
+            <span class="fx-pill fx-tone-warn"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>Pending</span>
+            <span class="fx-pill fx-tone-bad"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Overdue</span>
+            <span class="fx-pill fx-tone-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Scheduled</span>
+            <span class="fx-pill fx-tone-neutral"><i class="fa-solid fa-box-archive" aria-hidden="true"></i>Archived</span>
+        </div>
+        <div class="fx-flash fx-flash-success"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Payment recorded. Receipt #RCP-1042 is ready to print.</span></div>
+        <div class="fx-flash fx-flash-danger"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>Could not save changes. Please review the highlighted fields below.</span></div>
+    </div>
+
+    <div class="fx-card">
+        <h2 class="ds-sec-title">Form Controls &amp; Validation</h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="dsName">Full name</label>
+                <input id="dsName" type="text" class="form-control" value="Aarav Sharma">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="dsCourse">Course</label>
+                <select id="dsCourse" class="form-select"><option>B.Tech Computer Science</option></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="dsEmail">Email (error state)</label>
+                <input id="dsEmail" type="email" class="form-control is-invalid" value="invalid@" aria-describedby="dsEmailErr">
+                <div id="dsEmailErr" class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fx-card">
+        <div class="fx-empty">
+            <i class="fa-solid fa-inbox fa-2x mb-2" style="color:var(--fx-brand-line)" aria-hidden="true"></i>
+            <div class="fw-semibold" style="color:var(--fx-ink)">No receipts yet</div>
+            <p class="mb-3">Collect your first fee and it will appear here.</p>
+            <button class="btn btn-primary btn-sm">Collect fee</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

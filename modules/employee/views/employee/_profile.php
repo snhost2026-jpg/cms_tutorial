@@ -27,140 +27,226 @@ $val = static function ($v): string {
 };
 ?>
 
-<div class="row g-4">
+<style>
+.fx-prof {
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-surface: #ffffff;
+    --fx-surface-soft: #f8f7fc;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    --fx-ok: #0e9f6e;
+    --fx-ok-soft: #e6f7ef;
+    --fx-ok-ink: #046c4e;
+    --fx-bad-ink: #9f1239;
+    --fx-neutral-soft: #f3f2f8;
+    --fx-shadow: 0 1px 2px rgba(27, 27, 58, .04);
+    color: var(--fx-ink);
+    font-variant-numeric: tabular-nums;
+}
+.fx-prof *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.fx-prof-card {
+    background: var(--fx-surface); border: 1px solid var(--fx-line);
+    border-radius: 18px; box-shadow: var(--fx-shadow); overflow: hidden;
+}
+.fx-prof-hero {
+    padding: 1.5rem 1.25rem; text-align: center;
+    background: var(--fx-surface-soft); border-bottom: 1px solid var(--fx-line);
+}
+.fx-prof-av {
+    width: 84px; height: 84px; border-radius: 999px; margin: 0 auto .85rem;
+    background: var(--fx-brand); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; font-weight: 700; box-shadow: var(--fx-shadow);
+}
+.fx-prof-name { font-size: 1.05rem; font-weight: 700; margin: 0 0 .2rem; color: var(--fx-ink); }
+.fx-prof-role { font-size: .82rem; color: var(--fx-muted); margin-bottom: .6rem; }
+.fx-prof-pill {
+    display: inline-flex; align-items: center; gap: .35rem; padding: .24rem .68rem;
+    border-radius: 999px; font-size: .74rem; font-weight: 600; border: 1px solid transparent;
+}
+.fx-prof-pill-ok      { background: var(--fx-ok-soft); color: var(--fx-ok-ink); border-color: var(--fx-ok); }
+.fx-prof-pill-neutral { background: var(--fx-neutral-soft); color: var(--fx-muted); border-color: var(--fx-line); }
+
+.fx-prof-kv { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.fx-prof-kv th {
+    padding: .58rem 1rem; color: var(--fx-muted); font-weight: 600;
+    border-bottom: 1px solid var(--fx-line); width: 42%; text-align: left;
+}
+.fx-prof-kv td {
+    padding: .58rem 1rem; color: var(--fx-ink); border-bottom: 1px solid var(--fx-line);
+}
+.fx-prof-kv tr:last-child th,
+.fx-prof-kv tr:last-child td { border-bottom: 0; }
+
+.fx-prof .nav-tabs {
+    border-bottom: 1px solid var(--fx-line);
+    padding: .5rem 1.25rem 0; gap: .25rem;
+}
+.fx-prof .nav-tabs .nav-link {
+    border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+    color: var(--fx-muted); font-size: .84rem; font-weight: 600;
+    padding: .65rem .85rem; white-space: nowrap;
+}
+.fx-prof .nav-tabs .nav-link:hover { color: var(--fx-ink); }
+.fx-prof .nav-tabs .nav-link.active {
+    color: var(--fx-brand); border-bottom-color: var(--fx-brand); background: transparent;
+}
+.fx-prof-dl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .84rem; border: 1px solid var(--fx-line); border-radius: 12px; overflow: hidden; }
+.fx-prof-dl th {
+    background: var(--fx-surface-soft); color: var(--fx-muted); font-weight: 600;
+    padding: .62rem .85rem; border-bottom: 1px solid var(--fx-line); width: 22%;
+}
+.fx-prof-dl td {
+    padding: .62rem .85rem; border-bottom: 1px solid var(--fx-line); color: var(--fx-ink);
+}
+.fx-prof-dl tr:last-child th,
+.fx-prof-dl tr:last-child td { border-bottom: 0; }
+.fx-prof-sec { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--fx-brand); margin: 0 0 .5rem; }
+.fx-prof .btn-ghost-sm {
+    background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-ink);
+    border-radius: 8px; font-size: .78rem; font-weight: 600; padding: .28rem .65rem;
+    text-decoration: none; display: inline-flex; align-items: center; gap: .35rem;
+}
+.fx-prof .btn-ghost-sm:hover { background: var(--fx-brand-soft); border-color: var(--fx-brand-line); color: var(--fx-brand); }
+.fx-prof-danger { color: var(--fx-bad-ink); font-weight: 600; }
+.fx-prof-note {
+    padding: .9rem 1rem; border-radius: 12px; border: 1px solid var(--fx-line);
+    background: var(--fx-surface-soft); color: var(--fx-muted); font-size: .85rem;
+}
+</style>
+
+<div class="fx-prof row g-4">
     <!-- Left Summary Card -->
     <div class="col-lg-4 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
-            <div class="card-body p-4 text-center border-bottom bg-light bg-opacity-50">
-                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle text-white fw-bold shadow-sm"
-                     style="width: 96px; height: 96px; font-size: 36px; background: linear-gradient(135deg, #0d6efd 0%, #1e40af 100%);">
+        <div class="fx-prof-card h-100">
+            <div class="fx-prof-hero">
+                <div class="fx-prof-av" aria-hidden="true">
                     <?= Html::encode($initials) ?>
                 </div>
-                <h5 class="fw-bold text-dark mb-1"><?= Html::encode($fullName) ?></h5>
-                <div class="text-muted small mb-2">
+                <h5 class="fx-prof-name"><?= Html::encode($fullName) ?></h5>
+                <div class="fx-prof-role">
                     <?= Html::encode($info && $info->designation ? $info->designation : $typeLabel) ?>
                 </div>
-                <span class="badge <?= $isActive ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border' ?> px-3 py-1 rounded-pill">
+                <span class="fx-prof-pill <?= $isActive ? 'fx-prof-pill-ok' : 'fx-prof-pill-neutral' ?>">
+                    <i class="fa-solid <?= $isActive ? 'fa-circle-check' : 'fa-circle-minus' ?>" aria-hidden="true"></i>
                     <?= Html::encode($statusLabel) ?>
                 </span>
             </div>
 
-            <div class="card-body p-0">
-                <table class="table table-sm table-striped align-middle mb-0 small">
-                    <tbody>
-                        <tr>
-                            <th class="ps-3 py-2 text-muted fw-semibold" style="width: 44%;">Employee ID</th>
-                            <td class="pe-3 py-2 font-monospace fw-semibold"><?= $val($info ? $info->employee_code : ('#' . $model->emp_master_id)) ?></td>
-                        </tr>
-                        <tr>
-                            <th class="ps-3 py-2 text-muted fw-semibold">Department</th>
-                            <td class="pe-3 py-2"><?= $val($info ? $info->department : null) ?></td>
-                        </tr>
-                        <tr>
-                            <th class="ps-3 py-2 text-muted fw-semibold">Designation</th>
-                            <td class="pe-3 py-2"><?= $val($info ? $info->designation : null) ?></td>
-                        </tr>
-                        <tr>
-                            <th class="ps-3 py-2 text-muted fw-semibold">Category</th>
-                            <td class="pe-3 py-2"><?= Html::encode($typeLabel) ?></td>
-                        </tr>
-                        <tr>
-                            <th class="ps-3 py-2 text-muted fw-semibold">Mobile No</th>
-                            <td class="pe-3 py-2"><?= $val($info ? $info->emp_mobile_no : null) ?></td>
-                        </tr>
-                        <tr>
-                            <th class="ps-3 py-2 text-muted fw-semibold">Email ID</th>
-                            <td class="pe-3 py-2 text-break"><?= $val($info ? $info->emp_email_id : null) ?></td>
-                        </tr>
-                        <tr>
-                            <th class="ps-3 py-2 text-muted fw-semibold">Joined</th>
-                            <td class="pe-3 py-2"><?= ($info && $info->emp_joining_date) ? Yii::$app->formatter->asDate($info->emp_joining_date) : '<span class="text-muted">—</span>' ?></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <table class="fx-prof-kv">
+                <tbody>
+                    <tr>
+                        <th>Employee ID</th>
+                        <td class="font-monospace fw-semibold"><?= $val($info ? $info->employee_code : ('#' . $model->emp_master_id)) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Department</th>
+                        <td><?= $val($info ? $info->department : null) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Designation</th>
+                        <td><?= $val($info ? $info->designation : null) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Category</th>
+                        <td><?= Html::encode($typeLabel) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Mobile No</th>
+                        <td><?= $val($info ? $info->emp_mobile_no : null) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Email ID</th>
+                        <td class="text-break"><?= $val($info ? $info->emp_email_id : null) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Joined</th>
+                        <td><?= ($info && $info->emp_joining_date) ? Yii::$app->formatter->asDate($info->emp_joining_date) : '<span class="text-muted">—</span>' ?></td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
     <!-- Right Tabbed Details Panel -->
     <div class="col-lg-8 col-xl-9">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="fx-prof-card">
             <?php if ($info === null): ?>
-                <div class="card-body p-5 text-center text-muted">
+                <div class="p-5 text-center text-muted">
                     Employee detailed information has not been filled out yet.
                 </div>
             <?php else: ?>
-                <div class="card-header bg-white border-bottom pt-3 px-4 pb-0">
-                    <ul class="nav nav-tabs card-header-tabs flex-nowrap overflow-auto" id="empProfileTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active fw-semibold text-nowrap" id="tab-personal-btn" data-bs-toggle="tab" data-bs-target="#tab-personal" type="button" role="tab">
-                                <i class="fa-solid fa-user me-1 text-primary"></i> Personal &amp; Identity
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-semibold text-nowrap" id="tab-employment-btn" data-bs-toggle="tab" data-bs-target="#tab-employment" type="button" role="tab">
-                                <i class="fa-solid fa-briefcase me-1 text-success"></i> Employment &amp; Role
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-semibold text-nowrap" id="tab-contact-btn" data-bs-toggle="tab" data-bs-target="#tab-contact" type="button" role="tab">
-                                <i class="fa-solid fa-location-dot me-1 text-info"></i> Contact &amp; Address
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-semibold text-nowrap" id="tab-family-btn" data-bs-toggle="tab" data-bs-target="#tab-family" type="button" role="tab">
-                                <i class="fa-solid fa-users me-1 text-warning"></i> Family &amp; Guardians
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-semibold text-nowrap" id="tab-safety-btn" data-bs-toggle="tab" data-bs-target="#tab-safety" type="button" role="tab">
-                                <i class="fa-solid fa-shield-heart me-1 text-danger"></i> Emergency<?= $showAcademicTab ? ' & Teaching' : '' ?>
-                            </button>
-                        </li>
-                    </ul>
-                </div>
+                <ul class="nav nav-tabs flex-nowrap overflow-auto" id="empProfileTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-personal-btn" data-bs-toggle="tab" data-bs-target="#tab-personal" type="button" role="tab">
+                            <i class="fa-solid fa-user me-1" aria-hidden="true"></i> Personal &amp; Identity
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-employment-btn" data-bs-toggle="tab" data-bs-target="#tab-employment" type="button" role="tab">
+                            <i class="fa-solid fa-briefcase me-1" aria-hidden="true"></i> Employment &amp; Role
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-contact-btn" data-bs-toggle="tab" data-bs-target="#tab-contact" type="button" role="tab">
+                            <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i> Contact &amp; Address
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-family-btn" data-bs-toggle="tab" data-bs-target="#tab-family" type="button" role="tab">
+                            <i class="fa-solid fa-users me-1" aria-hidden="true"></i> Family &amp; Guardians
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-safety-btn" data-bs-toggle="tab" data-bs-target="#tab-safety" type="button" role="tab">
+                            <i class="fa-solid fa-shield-heart me-1" aria-hidden="true"></i> Emergency<?= $showAcademicTab ? ' & Teaching' : '' ?>
+                        </button>
+                    </li>
+                </ul>
 
-                <div class="card-body p-4">
+                <div class="p-4">
                     <div class="tab-content" id="empProfileTabsContent">
                         <!-- TAB 1: Personal & Identity -->
                         <div class="tab-pane fade show active" id="tab-personal" role="tabpanel">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h5 class="fw-bold mb-0">Personal &amp; Identity Information</h5>
-                                    <small class="text-muted">Core identity, demographic, and government ID records.</small>
-                                </div>
+                            <div class="mb-3">
+                                <h5 class="fw-bold mb-0">Personal &amp; Identity Information</h5>
+                                <small class="text-muted">Core identity, demographic, and government ID records.</small>
                             </div>
                             <div class="table-responsive">
-                                <table class="table table-bordered align-middle mb-0 small">
+                                <table class="fx-prof-dl">
                                     <tbody>
                                         <tr>
-                                            <th class="bg-light text-muted w-25">Title</th>
-                                            <td class="w-25"><?= $val($info->emp_title) ?></td>
-                                            <th class="bg-light text-muted w-25">Full Name</th>
-                                            <td class="w-25 fw-semibold"><?= Html::encode($fullName) ?></td>
+                                            <th>Title</th>
+                                            <td><?= $val($info->emp_title) ?></td>
+                                            <th>Full Name</th>
+                                            <td class="fw-semibold"><?= Html::encode($fullName) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">First Name</th>
+                                            <th>First Name</th>
                                             <td><?= $val($info->emp_first_name) ?></td>
-                                            <th class="bg-light text-muted">Middle Name</th>
+                                            <th>Middle Name</th>
                                             <td><?= $val($info->emp_middle_name) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Last Name</th>
+                                            <th>Last Name</th>
                                             <td><?= $val($info->emp_last_name) ?></td>
-                                            <th class="bg-light text-muted">Gender</th>
+                                            <th>Gender</th>
                                             <td><?= $val($info->emp_gender) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Date of Birth</th>
+                                            <th>Date of Birth</th>
                                             <td><?= $info->emp_dob ? Yii::$app->formatter->asDate($info->emp_dob) : '<span class="text-muted">—</span>' ?></td>
-                                            <th class="bg-light text-muted">Birth Place</th>
+                                            <th>Birth Place</th>
                                             <td><?= $val($info->emp_birthplace) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Religion</th>
+                                            <th>Religion</th>
                                             <td><?= $val($info->emp_religion) ?></td>
-                                            <th class="bg-light text-muted">Aadhaar Number</th>
+                                            <th>Aadhaar Number</th>
                                             <td class="font-monospace"><?= $val($info->emp_aadhaar) ?></td>
                                         </tr>
                                     </tbody>
@@ -175,42 +261,47 @@ $val = static function ($v): string {
                                 <small class="text-muted">Official designation, department placement, and previous employment history.</small>
                             </div>
                             <div class="table-responsive">
-                                <table class="table table-bordered align-middle mb-0 small">
+                                <table class="fx-prof-dl">
                                     <tbody>
                                         <tr>
-                                            <th class="bg-light text-muted w-25">Employee Code</th>
-                                            <td class="w-25 font-monospace fw-semibold"><?= $val($info->employee_code) ?></td>
-                                            <th class="bg-light text-muted w-25">Application No.</th>
-                                            <td class="w-25 font-monospace"><?= $val($info->emp_application_no) ?></td>
+                                            <th>Employee Code</th>
+                                            <td class="font-monospace fw-semibold"><?= $val($info->employee_code) ?></td>
+                                            <th>Application No.</th>
+                                            <td class="font-monospace"><?= $val($info->emp_application_no) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Classification</th>
+                                            <th>Classification</th>
                                             <td><?= Html::encode($typeLabel) ?></td>
-                                            <th class="bg-light text-muted">Status</th>
-                                            <td><span class="badge <?= $isActive ? 'bg-success' : 'bg-secondary' ?>"><?= Html::encode($statusLabel) ?></span></td>
+                                            <th>Status</th>
+                                            <td>
+                                                <span class="fx-prof-pill <?= $isActive ? 'fx-prof-pill-ok' : 'fx-prof-pill-neutral' ?>">
+                                                    <i class="fa-solid <?= $isActive ? 'fa-circle-check' : 'fa-circle-minus' ?>" aria-hidden="true"></i>
+                                                    <?= Html::encode($statusLabel) ?>
+                                                </span>
+                                            </td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Department</th>
+                                            <th>Department</th>
                                             <td><?= $val($info->department) ?></td>
-                                            <th class="bg-light text-muted">Designation</th>
+                                            <th>Designation</th>
                                             <td><?= $val($info->designation) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Joining Date</th>
+                                            <th>Joining Date</th>
                                             <td><?= $info->emp_joining_date ? Yii::$app->formatter->asDate($info->emp_joining_date) : '<span class="text-muted">—</span>' ?></td>
-                                            <th class="bg-light text-muted">Master Record ID</th>
+                                            <th>Master Record ID</th>
                                             <td class="font-monospace">#<?= (int) $model->emp_master_id ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Previous Employer</th>
+                                            <th>Previous Employer</th>
                                             <td><?= $val($info->previous_employer_name) ?></td>
-                                            <th class="bg-light text-muted">Previous Designation</th>
+                                            <th>Previous Designation</th>
                                             <td><?= $val($info->previous_designation) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Record Created</th>
+                                            <th>Record Created</th>
                                             <td><?= $model->created_at ? Yii::$app->formatter->asDatetime($model->created_at) : '<span class="text-muted">—</span>' ?></td>
-                                            <th class="bg-light text-muted">Last Updated</th>
+                                            <th>Last Updated</th>
                                             <td><?= $model->updated_at ? Yii::$app->formatter->asDatetime($model->updated_at) : '<span class="text-muted">—</span>' ?></td>
                                         </tr>
                                     </tbody>
@@ -225,30 +316,30 @@ $val = static function ($v): string {
                                 <small class="text-muted">Official communication channels and current residential details.</small>
                             </div>
                             <div class="table-responsive">
-                                <table class="table table-bordered align-middle mb-0 small">
+                                <table class="fx-prof-dl">
                                     <tbody>
                                         <tr>
-                                            <th class="bg-light text-muted w-25">Mobile Number</th>
-                                            <td class="w-25"><?= $val($info->emp_mobile_no) ?></td>
-                                            <th class="bg-light text-muted w-25">WhatsApp Number</th>
-                                            <td class="w-25"><?= $val($info->emp_whatsapp_no) ?></td>
+                                            <th>Mobile Number</th>
+                                            <td><?= $val($info->emp_mobile_no) ?></td>
+                                            <th>WhatsApp Number</th>
+                                            <td><?= $val($info->emp_whatsapp_no) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Email Address</th>
+                                            <th>Email Address</th>
                                             <td colspan="3"><?= $val($info->emp_email_id) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Address Line</th>
+                                            <th>Address Line</th>
                                             <td colspan="3"><?= $val($info->address_line) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">City</th>
+                                            <th>City</th>
                                             <td><?= $val($info->city) ?></td>
-                                            <th class="bg-light text-muted">State</th>
+                                            <th>State</th>
                                             <td><?= $val($info->state) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Pincode</th>
+                                            <th>Pincode</th>
                                             <td colspan="3" class="font-monospace"><?= $val($info->pincode) ?></td>
                                         </tr>
                                     </tbody>
@@ -263,66 +354,66 @@ $val = static function ($v): string {
                                 <small class="text-muted">Parents and local guardian contact information.</small>
                             </div>
 
-                            <h6 class="fw-bold text-primary small text-uppercase mb-2">Father's Details</h6>
+                            <h6 class="fx-prof-sec">Father's Details</h6>
                             <div class="table-responsive mb-3">
-                                <table class="table table-bordered align-middle mb-0 small">
+                                <table class="fx-prof-dl">
                                     <tbody>
                                         <tr>
-                                            <th class="bg-light text-muted w-25">Name</th>
-                                            <td class="w-25"><?= $val($info->emp_father_name) ?></td>
-                                            <th class="bg-light text-muted w-25">Occupation</th>
-                                            <td class="w-25"><?= $val($info->emp_father_occupation) ?></td>
+                                            <th>Name</th>
+                                            <td><?= $val($info->emp_father_name) ?></td>
+                                            <th>Occupation</th>
+                                            <td><?= $val($info->emp_father_occupation) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Mobile</th>
+                                            <th>Mobile</th>
                                             <td><?= $val($info->emp_father_mobile) ?></td>
-                                            <th class="bg-light text-muted">WhatsApp</th>
+                                            <th>WhatsApp</th>
                                             <td><?= $val($info->emp_father_whatsapp) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Email</th>
+                                            <th>Email</th>
                                             <td colspan="3"><?= $val($info->emp_father_email) ?></td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
 
-                            <h6 class="fw-bold text-primary small text-uppercase mb-2">Mother's Details</h6>
+                            <h6 class="fx-prof-sec">Mother's Details</h6>
                             <div class="table-responsive mb-3">
-                                <table class="table table-bordered align-middle mb-0 small">
+                                <table class="fx-prof-dl">
                                     <tbody>
                                         <tr>
-                                            <th class="bg-light text-muted w-25">Name</th>
-                                            <td class="w-25"><?= $val($info->emp_mother_name) ?></td>
-                                            <th class="bg-light text-muted w-25">Occupation</th>
-                                            <td class="w-25"><?= $val($info->emp_mother_occupation) ?></td>
+                                            <th>Name</th>
+                                            <td><?= $val($info->emp_mother_name) ?></td>
+                                            <th>Occupation</th>
+                                            <td><?= $val($info->emp_mother_occupation) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Mobile</th>
+                                            <th>Mobile</th>
                                             <td><?= $val($info->emp_mother_mobile) ?></td>
-                                            <th class="bg-light text-muted">WhatsApp</th>
+                                            <th>WhatsApp</th>
                                             <td><?= $val($info->emp_mother_whatsapp) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Email</th>
+                                            <th>Email</th>
                                             <td colspan="3"><?= $val($info->emp_mother_email) ?></td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
 
-                            <h6 class="fw-bold text-primary small text-uppercase mb-2">Guardian Details</h6>
+                            <h6 class="fx-prof-sec">Guardian Details</h6>
                             <div class="table-responsive">
-                                <table class="table table-bordered align-middle mb-0 small">
+                                <table class="fx-prof-dl">
                                     <tbody>
                                         <tr>
-                                            <th class="bg-light text-muted w-25">Guardian Name</th>
-                                            <td class="w-25"><?= $val($info->emp_guardian_name) ?></td>
-                                            <th class="bg-light text-muted w-25">Relation</th>
-                                            <td class="w-25"><?= $val($info->emp_guardian_relation) ?></td>
+                                            <th>Guardian Name</th>
+                                            <td><?= $val($info->emp_guardian_name) ?></td>
+                                            <th>Relation</th>
+                                            <td><?= $val($info->emp_guardian_relation) ?></td>
                                         </tr>
                                         <tr>
-                                            <th class="bg-light text-muted">Guardian Mobile</th>
+                                            <th>Guardian Mobile</th>
                                             <td colspan="3"><?= $val($info->emp_guardian_mobile) ?></td>
                                         </tr>
                                     </tbody>
@@ -338,13 +429,13 @@ $val = static function ($v): string {
                             </div>
 
                             <div class="table-responsive mb-4">
-                                <table class="table table-bordered align-middle mb-0 small">
+                                <table class="fx-prof-dl">
                                     <tbody>
                                         <tr>
-                                            <th class="bg-light text-muted w-25">Emergency Contact Name</th>
-                                            <td class="w-25 fw-semibold"><?= $val($info->emergency_contact_name) ?></td>
-                                            <th class="bg-light text-muted w-25">Emergency Phone</th>
-                                            <td class="w-25 fw-semibold text-danger"><?= $val($info->emergency_contact_phone) ?></td>
+                                            <th>Emergency Contact Name</th>
+                                            <td class="fw-semibold"><?= $val($info->emergency_contact_name) ?></td>
+                                            <th>Emergency Phone</th>
+                                            <td class="fx-prof-danger"><?= $val($info->emergency_contact_phone) ?></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -352,19 +443,19 @@ $val = static function ($v): string {
 
                             <?php if ($showAcademicTab): ?>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h6 class="fw-bold text-primary small text-uppercase mb-0">Assigned Subjects &amp; Batches</h6>
-                                    <a href="<?= Url::to(['/timetable/timetable/index', 'employee_id' => $model->emp_master_id]) ?>" class="btn btn-sm btn-outline-primary py-0 px-2">
-                                        <i class="fa-solid fa-calendar-days me-1"></i> View Timetable
+                                    <h6 class="fx-prof-sec mb-0">Assigned Subjects &amp; Batches</h6>
+                                    <a href="<?= Url::to(['/timetable/timetable/index', 'employee_id' => $model->emp_master_id]) ?>" class="btn-ghost-sm">
+                                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> View Timetable
                                     </a>
                                 </div>
                                 <?php if (empty($assignedClasses)): ?>
-                                    <div class="p-3 bg-light rounded-3 border text-muted small">
+                                    <div class="fx-prof-note">
                                         No subject assignments linked to this employee yet.
                                     </div>
                                 <?php else: ?>
                                     <div class="table-responsive">
-                                        <table class="table table-sm table-bordered align-middle mb-0 small">
-                                            <thead class="table-light">
+                                        <table class="fx-prof-dl">
+                                            <thead>
                                                 <tr>
                                                     <th>Subject</th>
                                                     <th>Course</th>
@@ -385,7 +476,9 @@ $val = static function ($v): string {
                                                             <?= Html::encode($asgn->batch ? $asgn->batch->name : '-') ?>
                                                             <?= $asgn->section ? (' / ' . Html::encode($asgn->section->name)) : '' ?>
                                                         </td>
-                                                        <td class="text-center"><span class="badge bg-light text-dark border"><?= (int) $item['studentCount'] ?></span></td>
+                                                        <td class="text-center">
+                                                            <span class="fx-prof-pill fx-prof-pill-neutral"><?= (int) $item['studentCount'] ?></span>
+                                                        </td>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             </tbody>

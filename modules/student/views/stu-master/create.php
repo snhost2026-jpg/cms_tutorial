@@ -10,26 +10,64 @@ use yii\helpers\Html;
 $this->title = 'Add Student';
 $this->params['breadcrumbs'][] = ['label' => 'Students', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$flashIcons = [
+    'success' => 'fa-circle-check',
+    'danger' => 'fa-circle-exclamation',
+    'warning' => 'fa-triangle-exclamation',
+    'info' => 'fa-circle-info',
+];
 ?>
-<div class="student-create">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+
+<style>
+.fx {
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    color: var(--fx-ink);
+    font-variant-numeric: tabular-nums;
+}
+.fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.fx .btn { border-radius: 12px; font-size: .875rem; font-weight: 600; padding: .55rem 1rem; }
+.fx .btn-primary {
+    --bs-btn-bg: var(--fx-brand); --bs-btn-border-color: var(--fx-brand);
+    --bs-btn-hover-bg: var(--fx-brand-dark); --bs-btn-hover-border-color: var(--fx-brand-dark);
+    --bs-btn-active-bg: var(--fx-brand-dark); --bs-btn-active-border-color: var(--fx-brand-dark);
+    box-shadow: 0 1px 2px rgba(27, 27, 58, .12);
+}
+.fx .btn-ghost {
+    --bs-btn-color: var(--fx-ink); --bs-btn-bg: #fff; --bs-btn-border-color: var(--fx-line);
+    --bs-btn-hover-color: var(--fx-brand); --bs-btn-hover-bg: var(--fx-brand-soft); --bs-btn-hover-border-color: var(--fx-brand-line);
+}
+.fx-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.fx-eyebrow { margin-bottom: .25rem; color: var(--fx-brand); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.fx-title { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
+.fx-sub { margin: 0; color: var(--fx-muted); font-size: .925rem; }
+.fx-card { background: #fff; border: 1px solid var(--fx-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(27, 27, 58, .04); margin-bottom: 1.25rem; overflow: hidden; }
+.fx-card-head { padding: .95rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
+.fx-card-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.fx-card-body { padding: 1.25rem; }
+.fx-subhead { margin: 0 0 .75rem; color: var(--fx-muted); font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.fx-thumb-preview { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--fx-line); }
+.fx-actions-bar { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; margin-bottom: 1.5rem; }
+.fx .form-label { font-size: .82rem; font-weight: 600; color: var(--fx-ink); }
+</style>
+
+<div class="fx student-create">
+    <div class="fx-head">
         <div>
-            <h3 class="fw-bold text-dark mb-1">
-                <i class="fa-solid fa-user-plus text-primary me-2"></i><?= Html::encode($this->title) ?>
-            </h3>
-            <p class="text-muted small mb-0">Every field is optional. Leave the registration number empty to have one generated automatically.</p>
+            <div class="fx-eyebrow">Students</div>
+            <h1 class="fx-title"><?= Html::encode($this->title) ?></h1>
+            <p class="fx-sub">Every field is optional. Leave the registration number empty to have one generated automatically.</p>
         </div>
-        <div>
-            <?= Html::a('<i class="fa-solid fa-arrow-left me-1"></i> Back to Students', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        <div class="fx-actions">
+            <?= Html::a('<i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Back to Students', ['index'], ['class' => 'btn btn-ghost']) ?>
         </div>
     </div>
 
-    <?php foreach (Yii::$app->session->getAllFlashes() as $type => $message): ?>
-        <div class="alert alert-<?= $type === 'error' ? 'danger' : Html::encode($type) ?> alert-dismissible fade show shadow-sm" role="alert">
-            <?= Html::encode($message) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endforeach; ?>
-
-    <?= $this->render('_form', ['master' => $master, 'info' => $info, 'lists' => $lists]) ?>
+<?= $this->render('_form', ['master' => $master, 'info' => $info, 'lists' => $lists]) ?>
 </div>

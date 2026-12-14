@@ -10,9 +10,8 @@ use yii\widgets\ActiveForm;
 /* @var $info app\modules\student\models\StuInfo */
 /* @var $lists array */
 
-$form = ActiveForm::begin(['options' => ['class' => 'student-form', 'enctype' => 'multipart/form-data']]);
+$form = ActiveForm::begin(['options' => ['class' => 'student-form fx-split-form', 'enctype' => 'multipart/form-data']]);
 
-// Helpers to keep markup concise and consistent
 $col = function ($model, $attr, $size = 4, $type = 'text') use ($form) {
     return '<div class="col-md-' . $size . '">'
         . $form->field($model, $attr)->input($type, ['maxlength' => true, 'class' => 'form-control'])
@@ -32,16 +31,53 @@ $classField = function ($attr, $key, $size = 4) use ($form, $master, $lists) {
 };
 ?>
 
-<?= $form->errorSummary([$master, $info], ['class' => 'alert alert-danger shadow-sm']) ?>
+<style>
+.fx-split-form .fx-split-sec {
+    display: grid;
+    grid-template-columns: minmax(220px, 32%) minmax(0, 1fr);
+    gap: 1.5rem 2rem;
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--fx-line, #e8e6f0);
+    align-items: start;
+}
+.fx-split-form .fx-split-sec:last-of-type { border-bottom: 0; margin-bottom: 1rem; }
+.fx-split-form .fx-split-aside { position: sticky; top: 1rem; }
+.fx-split-form .fx-split-title {
+    font-size: 1rem; font-weight: 700; color: var(--fx-ink, #1b1b3a);
+    display: flex; align-items: center; gap: .5rem; margin: 0 0 .35rem;
+}
+.fx-split-form .fx-split-title i { color: var(--fx-brand, #5b3fd9); }
+.fx-split-form .fx-split-desc { font-size: .84rem; color: var(--fx-muted, #6b6a80); line-height: 1.5; margin: 0; }
+.fx-split-form .fx-split-card {
+    background: #fff; border: 1px solid var(--fx-line, #e8e6f0);
+    border-radius: 18px; padding: 1.35rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(27, 27, 58, .05), 0 8px 24px -14px rgba(27, 27, 58, .12);
+}
+.fx-split-form .fx-hr { border: 0; border-top: 1px solid var(--fx-line, #e8e6f0); margin: 1.25rem 0; opacity: 1; }
+.fx-split-form .fx-sticky-bar {
+    position: sticky; bottom: 1rem; z-index: 20;
+    display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap;
+    padding: .9rem 1.25rem; border-radius: 14px;
+    background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px);
+    border: 1px solid var(--fx-line, #e8e6f0);
+    box-shadow: 0 8px 24px -8px rgba(27, 27, 58, .14);
+}
+@media (max-width: 991.98px) {
+    .fx-split-form .fx-split-sec { grid-template-columns: 1fr; gap: .85rem; }
+    .fx-split-form .fx-split-aside { position: static; }
+}
+</style>
+
+<?= $form->errorSummary([$master, $info], ['class' => 'alert alert-danger rounded-4']) ?>
 
 <!-- Student Personal Details -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-bottom py-3 px-4">
-        <h5 class="fw-bold mb-0 text-dark">
-            <i class="fa-solid fa-user-graduate text-primary me-2"></i>Student Information
-        </h5>
+<section class="fx-split-sec">
+    <div class="fx-split-aside">
+        <h2 class="fx-split-title"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Student Information</h2>
+        <p class="fx-split-desc">Core enrollment identity, profile photo, demographics, and direct contact numbers.</p>
     </div>
-    <div class="card-body p-4">
+    <div class="fx-split-card">
         <div class="row g-3">
             <?= $col($info, 'stu_unique_id', 3) ?>
             <?= $col($info, 'application_no', 3) ?>
@@ -50,12 +86,12 @@ $classField = function ($attr, $key, $size = 4) use ($form, $master, $lists) {
         </div>
         <div class="row g-3 mt-1 align-items-end">
             <div class="col-md-6">
-                <?= $form->field($info, 'profileImageFile')->fileInput(['accept' => 'image/png,image/jpeg,image/webp','class' => 'form-control']) ?>
+                <?= $form->field($info, 'profileImageFile')->fileInput(['accept' => 'image/png,image/jpeg,image/webp', 'class' => 'form-control']) ?>
             </div>
             <?php if (!empty($info->Profile_image)): ?>
                 <div class="col-md-6">
                     <div class="text-muted small mb-1">Current profile image</div>
-                    <?= Html::img($info->Profile_image, ['alt' => 'Student profile', 'style' => 'width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #dee2e6']) ?>
+                    <?= Html::img($info->Profile_image, ['alt' => 'Student profile', 'class' => 'fx-thumb-preview']) ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -78,33 +114,31 @@ $classField = function ($attr, $key, $size = 4) use ($form, $master, $lists) {
             <?= $col($info, 'stu_email_id', 3, 'email') ?>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Class Placement -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-bottom py-3 px-4">
-        <h5 class="fw-bold mb-0 text-dark">
-            <i class="fa-solid fa-graduation-cap text-success me-2"></i>Class Placement
-        </h5>
+<section class="fx-split-sec">
+    <div class="fx-split-aside">
+        <h2 class="fx-split-title"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Class Placement</h2>
+        <p class="fx-split-desc">Assign the student to their active course, batch, and section.</p>
     </div>
-    <div class="card-body p-4">
+    <div class="fx-split-card">
         <div class="row g-3">
             <?= $classField('stu_master_course_id', 'course', 4) ?>
             <?= $classField('stu_master_batch_id', 'batch', 4) ?>
             <?= $classField('stu_master_section_id', 'section', 4) ?>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Parent & Guardian Information -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-bottom py-3 px-4">
-        <h5 class="fw-bold mb-0 text-dark">
-            <i class="fa-solid fa-users text-info me-2"></i>Family &amp; Guardian Details
-        </h5>
+<section class="fx-split-sec">
+    <div class="fx-split-aside">
+        <h2 class="fx-split-title"><i class="fa-solid fa-users" aria-hidden="true"></i> Family &amp; Guardian</h2>
+        <p class="fx-split-desc">Father, mother, and legal guardian contact information for academic and fee notices.</p>
     </div>
-    <div class="card-body p-4">
-        <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-person me-1"></i> Father's Details</h6>
+    <div class="fx-split-card">
+        <h3 class="fx-subhead">Father's Details</h3>
         <div class="row g-3">
             <?= $col($info, 'father_name', 4) ?>
             <?= $col($info, 'father_occupation', 4) ?>
@@ -115,9 +149,9 @@ $classField = function ($attr, $key, $size = 4) use ($form, $master, $lists) {
             <?= $col($info, 'father_whatsapp', 4, 'tel') ?>
         </div>
 
-        <hr class="my-4 text-muted">
+        <hr class="fx-hr">
 
-        <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-person-dress me-1"></i> Mother's Details</h6>
+        <h3 class="fx-subhead">Mother's Details</h3>
         <div class="row g-3">
             <?= $col($info, 'mother_name', 4) ?>
             <?= $col($info, 'mother_occupation', 4) ?>
@@ -128,25 +162,24 @@ $classField = function ($attr, $key, $size = 4) use ($form, $master, $lists) {
             <?= $col($info, 'mother_whatsapp', 4, 'tel') ?>
         </div>
 
-        <hr class="my-4 text-muted">
+        <hr class="fx-hr">
 
-        <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-user-shield me-1"></i> Legal Guardian (if different from parents)</h6>
+        <h3 class="fx-subhead">Legal Guardian (if different from parents)</h3>
         <div class="row g-3">
             <?= $col($info, 'guardian_name', 4) ?>
             <?= $col($info, 'guardian_relation', 4) ?>
             <?= $col($info, 'guardian_mobile', 4, 'tel') ?>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Address & Previous School -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-bottom py-3 px-4">
-        <h5 class="fw-bold mb-0 text-dark">
-            <i class="fa-solid fa-location-dot text-warning me-2"></i>Address &amp; Previous Education
-        </h5>
+<section class="fx-split-sec">
+    <div class="fx-split-aside">
+        <h2 class="fx-split-title"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Address &amp; Education</h2>
+        <p class="fx-split-desc">Current residential address and previous school record.</p>
     </div>
-    <div class="card-body p-4">
+    <div class="fx-split-card">
         <div class="row g-3">
             <?= $col($info, 'address_line', 12) ?>
         </div>
@@ -156,34 +189,33 @@ $classField = function ($attr, $key, $size = 4) use ($form, $master, $lists) {
             <?= $col($info, 'pincode', 4) ?>
         </div>
 
-        <hr class="my-4 text-muted">
+        <hr class="fx-hr">
 
-        <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-school me-1"></i> Previous School Details</h6>
+        <h3 class="fx-subhead">Previous School Details</h3>
         <div class="row g-3">
             <?= $col($info, 'prev_school_name', 8) ?>
             <?= $col($info, 'prev_class', 4) ?>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Emergency Contact -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-bottom py-3 px-4">
-        <h5 class="fw-bold mb-0 text-dark">
-            <i class="fa-solid fa-phone-volume text-danger me-2"></i>Emergency Contact
-        </h5>
+<section class="fx-split-sec">
+    <div class="fx-split-aside">
+        <h2 class="fx-split-title"><i class="fa-solid fa-phone-volume" aria-hidden="true"></i> Emergency Contact</h2>
+        <p class="fx-split-desc">Primary person to reach in case of an urgent campus situation.</p>
     </div>
-    <div class="card-body p-4">
+    <div class="fx-split-card">
         <div class="row g-3">
             <?= $col($info, 'emergency_contact_name', 6) ?>
             <?= $col($info, 'emergency_contact_phone', 6, 'tel') ?>
         </div>
     </div>
-</div>
+</section>
 
-<div class="d-flex gap-2 mb-4">
-    <?= Html::submitButton($master->isNewRecord ? '<i class="fa-solid fa-check me-1"></i> Create Student' : '<i class="fa-solid fa-floppy-disk me-1"></i> Save Changes', ['class' => 'btn btn-primary px-4']) ?>
-    <?= Html::a('<i class="fa-solid fa-xmark me-1"></i> Cancel', $master->isNewRecord ? ['index'] : ['view', 'id' => $master->stu_master_id], ['class' => 'btn btn-outline-secondary px-4']) ?>
+<div class="fx-sticky-bar">
+    <?= Html::a('Cancel', $master->isNewRecord ? ['index'] : ['view', 'id' => $master->stu_master_id], ['class' => 'btn btn-ghost']) ?>
+    <?= Html::submitButton($master->isNewRecord ? '<i class="fa-solid fa-check me-1" aria-hidden="true"></i> Create Student' : '<i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i> Save Changes', ['class' => 'btn btn-primary']) ?>
 </div>
 
 <?php ActiveForm::end(); ?>

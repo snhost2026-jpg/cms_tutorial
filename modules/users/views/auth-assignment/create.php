@@ -11,14 +11,80 @@ $this->title = 'Create Auth Assignment';
 $this->params['breadcrumbs'][] = ['label' => 'Auth Assignments', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="auth-assignment-create">
 
-    <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
-            <h4 class="fw-bold mb-0 text-dark"><?= Html::encode($this->title) ?></h4>
-            <?= Html::a('<i class="fa-solid fa-arrow-left me-1"></i> Back to List', ['index'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
+<style>
+.fx {
+    --fx-ink: #1b1b3a;
+    --fx-muted: #6b6a80;
+    --fx-line: #e8e6f0;
+    --fx-surface: #ffffff;
+    --fx-surface-soft: #f8f7fc;
+    --fx-brand: #5b3fd9;
+    --fx-brand-dark: #4a31b8;
+    --fx-brand-soft: #f1eeff;
+    --fx-brand-line: #d9d2ff;
+    --fx-shadow: 0 1px 2px rgba(27, 27, 58, .04);
+    color: var(--fx-ink);
+    font-variant-numeric: tabular-nums;
+}
+.fx *:focus-visible { outline: 2px solid var(--fx-brand); outline-offset: 2px; }
+.fx-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+}
+.fx-eyebrow {
+    font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--fx-brand); margin-bottom: .25rem;
+}
+.fx-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; margin: 0; line-height: 1.2; color: var(--fx-ink); }
+.fx-sub { font-size: .9rem; color: var(--fx-muted); margin: .25rem 0 0; }
+.fx-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.fx .btn {
+    border-radius: 12px; font-weight: 600; font-size: .875rem;
+    padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
+}
+.fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .68rem; }
+.fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
+.fx .btn-primary:hover { background: var(--fx-brand-dark); border-color: var(--fx-brand-dark); }
+.fx .btn-ghost { background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-ink); }
+.fx .btn-ghost:hover { background: var(--fx-brand-soft); border-color: var(--fx-brand-line); color: var(--fx-brand); }
+
+.fx-card {
+    background: var(--fx-surface); border: 1px solid var(--fx-line);
+    border-radius: 18px; box-shadow: var(--fx-shadow);
+}
+.fx-card-h { padding: 1rem 1.25rem; border-bottom: 1px solid var(--fx-line); }
+.fx-card-t { font-size: .95rem; font-weight: 700; margin: 0; color: var(--fx-ink); }
+.fx-card-b { padding: 1.25rem; }
+
+.fx .form-label, .fx .control-label { font-size: .78rem; font-weight: 600; color: var(--fx-ink); margin-bottom: .3rem; }
+.fx .form-control, .fx .form-select {
+    border: 1px solid var(--fx-line); border-radius: 12px;
+    font-size: .88rem; color: var(--fx-ink);
+}
+.fx .form-control:focus, .fx .form-select:focus {
+    border-color: var(--fx-brand); box-shadow: 0 0 0 3px var(--fx-brand-soft);
+}
+</style>
+
+<div class="fx auth-assignment-create">
+    <div class="fx-head">
+        <div>
+            <div class="fx-eyebrow">Users &amp; RBAC</div>
+            <h1 class="fx-title"><?= Html::encode($this->title) ?></h1>
+            <p class="fx-sub">Assign roles, permissions, or page routes to a user.</p>
         </div>
-        <div class="card-body p-4">
+        <div class="fx-actions">
+            <?= Html::a('<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to List', ['index'], ['class' => 'btn btn-ghost']) ?>
+        </div>
+    </div>
+
+    <div class="fx-card">
+        <div class="fx-card-h">
+            <h5 class="fx-card-t">Assignment Configuration</h5>
+        </div>
+        <div class="fx-card-b">
             <?= $this->render('_form', [
                 'model' => $model,
                 'itemsList' => $itemsList,
@@ -26,6 +92,4 @@ $this->params['breadcrumbs'][] = $this->title;
             ]) ?>
         </div>
     </div>
-
 </div>
-
