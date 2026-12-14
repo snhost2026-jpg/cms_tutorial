@@ -17,9 +17,6 @@ $this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-    (function(){try{var t=localStorage.getItem('scholar_theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-bs-theme',t);}catch(e){}})();
-    </script>
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title ?: 'Login') ?></title>
 
@@ -120,61 +117,6 @@ $this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.
                 padding: 25px 12px;
             }
         }
-
-        :root[data-theme="dark"] {
-            color-scheme: dark;
-            --fx-ink: #eef0ff;
-            --fx-muted: #9c9bb8;
-            --fx-line: #2a2c48;
-            --fx-bg: #0f101d;
-            --fx-surface: #17182b;
-            --fx-brand: #7c63f2;
-            --fx-brand-soft: rgba(124, 99, 242, .16);
-            --fx-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 4px 16px rgba(0, 0, 0, .22);
-        }
-        :root[data-theme="dark"] .login-card,
-        :root[data-theme="dark"] .fx-login {
-            background: var(--fx-surface);
-            color: var(--fx-ink);
-        }
-        :root[data-theme="dark"] .fx-login {
-            --fx-ink: #eef0ff;
-            --fx-muted: #9c9bb8;
-            --fx-line: #2a2c48;
-            --fx-surface: #17182b;
-            --fx-brand: #7c63f2;
-            --fx-brand-dark: #6a4ee8;
-            --fx-brand-soft: rgba(124, 99, 242, .16);
-            --fx-brand-line: rgba(124, 99, 242, .35);
-            --fx-bad-soft: rgba(244, 63, 94, .18);
-            --fx-bad-ink: #fb7185;
-            --fx-info-soft: rgba(56, 189, 248, .16);
-            --fx-info-ink: #38bdf8;
-        }
-        :root[data-theme="dark"] .fx-login .form-control {
-            background: #1e2038;
-            border-color: var(--fx-line);
-            color: var(--fx-ink);
-        }
-        :root[data-theme="dark"] .fx-login .btn-ghost {
-            background: #1e2038;
-            border-color: var(--fx-line);
-            color: var(--fx-ink);
-        }
-        .login-theme-btn {
-            margin-left: auto;
-            border: 1px solid var(--fx-line);
-            background: transparent;
-            color: var(--fx-muted);
-            border-radius: 10px;
-            width: 34px;
-            height: 34px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .login-theme-btn:hover { color: var(--fx-brand); border-color: var(--fx-brand); }
     </style>
 </head>
 
@@ -193,9 +135,6 @@ $this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.
                 <h1 class="brand-title"><?= Html::encode(Yii::$app->name) ?></h1>
                 <div class="brand-subtitle">Enterprise Access Portal</div>
             </div>
-            <button type="button" class="login-theme-btn" id="loginThemeToggle" aria-label="Toggle light or dark mode" title="Toggle theme">
-                <i class="fa-solid fa-moon" aria-hidden="true"></i>
-            </button>
         </div>
 
         <!-- LOGIN FORM -->
@@ -206,25 +145,6 @@ $this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.
     </div>
 </div>
 
-<script>
-(function () {
-    var btn = document.getElementById('loginThemeToggle');
-    if (!btn) return;
-    function sync(t) {
-        var ico = btn.querySelector('i');
-        if (ico) ico.className = t === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-        btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
-    }
-    sync(document.documentElement.getAttribute('data-theme') || 'light');
-    btn.addEventListener('click', function () {
-        var next = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        document.documentElement.setAttribute('data-bs-theme', next);
-        try { localStorage.setItem('scholar_theme', next); } catch (e) {}
-        sync(next);
-    });
-})();
-</script>
 <?php $this->endBody() ?>
 </body>
 </html>
