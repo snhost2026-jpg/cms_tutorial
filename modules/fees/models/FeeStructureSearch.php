@@ -23,7 +23,7 @@ class FeeStructureSearch extends FeeStructure
             [['q', 'fee_model'], 'trim'],
             [['q'], 'string', 'max' => 150],
             [['course_id', 'batch_id', 'status'], 'integer'],
-            [['fee_model'], 'in', 'range' => array_keys(FeeStructure::modelOptions())],
+            [['fee_model'], 'in', 'range' => array_keys(FeeStructure::feeModelOptions())],
         ];
     }
 

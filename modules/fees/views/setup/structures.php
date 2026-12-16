@@ -98,7 +98,7 @@ $fmt = static fn($v) => '₹' . number_format((float) $v, 2);
             </div>
             <div class="col-md-3 col-sm-6">
                 <label class="form-label" for="fs-model">Model</label>
-                <?= Html::activeDropDownList($searchModel, 'fee_model', FeeStructure::modelOptions(), ['prompt' => 'All Models', 'class' => 'form-select form-select-sm', 'id' => 'fs-model']) ?>
+                <?= Html::activeDropDownList($searchModel, 'fee_model', FeeStructure::feeModelOptions(), ['prompt' => 'All Models', 'class' => 'form-select form-select-sm', 'id' => 'fs-model']) ?>
             </div>
             <div class="col-md-2 col-sm-6 d-flex gap-2">
                 <?= Html::submitButton('Filter', ['class' => 'btn btn-primary btn-sm flex-grow-1']) ?>
