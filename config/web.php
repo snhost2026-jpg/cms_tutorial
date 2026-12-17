@@ -123,6 +123,9 @@ $config = [
         'exam' => [
             'class' => 'app\modules\exam\Module',
         ],
+        'evaluation' => [
+            'class' => 'app\modules\evaluation\Module',
+        ],
         'fees' => [
             'class' => 'app\modules\fees\Module',
         ],
@@ -264,6 +267,13 @@ $config = [
                 'exam/take' => 'exam/take/index',
                 'exam/<action:[\w\-]+>' => 'exam/exam/<action>',
                 'exam' => 'exam/exam/index',
+                'evaluation/paper/<action:[\w\-]+>' => 'evaluation/paper/<action>',
+                'evaluation/paper' => 'evaluation/paper/index',
+                'evaluation/marks/<action:[\w\-]+>' => 'evaluation/marks/<action>',
+                'evaluation/marks' => 'evaluation/marks/entry',
+                'evaluation/exam/<action:[\w\-]+>' => 'evaluation/exam/<action>',
+                'evaluation/exam' => 'evaluation/exam/index',
+                'evaluation' => 'evaluation/paper/index',
                 'fees/<controller:[\w\-]+>/<action:[\w\-]+>' => 'fees/<controller>/<action>',
                 'fees/<controller:[\w\-]+>' => 'fees/<controller>/index',
                 'fees' => 'fees/default/index',

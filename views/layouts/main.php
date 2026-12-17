@@ -36,19 +36,27 @@ if (!function_exists('isMenuActive')) {
     }
 }
 
-$canAccessUsersAndRights = !Yii::$app->user->isGuest && (
+$canAccessUsers = !Yii::$app->user->isGuest && (
     Yii::$app->user->can('SuperAdmin') ||
     Yii::$app->user->can('admin') ||
     Yii::$app->user->can('manageRbac') ||
     canAccessRoute('/users/*') ||
     canAccessRoute('/users/user/index') ||
-    canAccessRoute('/user/index') ||
+    canAccessRoute('/user/index')
+);
+
+$canAccessRights = !Yii::$app->user->isGuest && (
+    Yii::$app->user->can('SuperAdmin') ||
+    Yii::$app->user->can('admin') ||
+    Yii::$app->user->can('manageRbac') ||
     canAccessRoute('/rights/*') ||
     canAccessRoute('/rights/assignment') ||
     canAccessRoute('/rights/role') ||
     canAccessRoute('/rights/permission') ||
     canAccessRoute('/rights/route')
 );
+
+$canAccessUsersAndRights = $canAccessUsers || $canAccessRights;
 
 $canAccessCourse = !Yii::$app->user->isGuest && (
     Yii::$app->user->can('SuperAdmin') ||
@@ -131,6 +139,19 @@ $canTakeExam = !Yii::$app->user->isGuest && (
     canAccessRoute('/exam/take/index') ||
     canAccessRoute('/exam/take')
 );
+
+$evalUserId = !Yii::$app->user->isGuest ? (int) Yii::$app->user->id : 0;
+$canManageEvaluation = $evalUserId > 0 && (
+    \app\modules\evaluation\services\EvaluationPermissionService::isAdmin($evalUserId) ||
+    canAccessRoute('/evaluation/exam/*') ||
+    canAccessRoute('/evaluation/exam/index')
+);
+$canViewEvaluationPapers = $evalUserId > 0 &&
+    \app\modules\evaluation\services\EvaluationPermissionService::isTeachingStaffOrAdmin($evalUserId) && (
+        $canManageEvaluation ||
+        canAccessRoute('/evaluation/paper/*') ||
+        canAccessRoute('/evaluation/paper/index')
+    );
 
 $canAccessAdmission = !Yii::$app->user->isGuest && (
     Yii::$app->user->can('SuperAdmin') ||
@@ -764,66 +785,89 @@ body.crm-body .fx-table tbody td {
                 </div>
             <?php endif; ?>
 
-            <?php if ($canAccessCourse || $canAccessAttendance || $canAccessTimetable): ?>
+            <?php if ($canAccessCourse): ?>
                 <?php
                 $isCourseActive = strpos($currentRoute, 'course/') === 0;
-                $isAttendanceActive = strpos($currentRoute, 'academic/') === 0;
-                $isTimetableActive = strpos($currentRoute, 'timetable/') === 0;
-                $isAcademicsActive = $isCourseActive || $isAttendanceActive || $isTimetableActive;
                 $currentCourseEntity = Yii::$app->request->get('entity', '');
                 ?>
                 <div class="nav-item crm-menu-dropdown">
                     <button type="button"
-                            class="crm-group-btn <?= $isAcademicsActive ? 'is-active' : 'collapsed' ?>"
-                            data-bs-toggle="collapse" data-bs-target="#academicsSubmenu"
-                            aria-expanded="<?= $isAcademicsActive ? 'true' : 'false' ?>">
-                        <i class="fa-solid fa-graduation-cap crm-g-ico" aria-hidden="true"></i>
-                        <span>Academics</span>
+                            class="crm-group-btn <?= $isCourseActive ? 'is-active' : 'collapsed' ?>"
+                            data-bs-toggle="collapse" data-bs-target="#courseSubmenu"
+                            aria-expanded="<?= $isCourseActive ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-book-open crm-g-ico" aria-hidden="true"></i>
+                        <span>Courses</span>
                         <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
                     </button>
-                    <div class="collapse <?= $isAcademicsActive ? 'show' : '' ?> crm-submenu" id="academicsSubmenu">
-                        <?php if ($canAccessCourse): ?>
-                            <a class="nav-link <?= $currentRoute === 'course/directory/index' ? 'active' : '' ?>" href="<?= Url::to(['/course']) ?>">
-                                <i class="fa-solid fa-house" aria-hidden="true"></i> Course Directory
-                            </a>
-                            <a class="nav-link <?= $currentCourseEntity === 'courses' ? 'active' : '' ?>" href="<?= Url::to(['/course/directory/records', 'entity' => 'courses']) ?>">
-                                <i class="fa-solid fa-book-open" aria-hidden="true"></i> Courses
-                            </a>
-                            <a class="nav-link <?= $currentCourseEntity === 'subjects' ? 'active' : '' ?>" href="<?= Url::to(['/course/directory/records', 'entity' => 'subjects']) ?>">
-                                <i class="fa-solid fa-book" aria-hidden="true"></i> Subjects
-                            </a>
-                            <a class="nav-link <?= $currentCourseEntity === 'batches' ? 'active' : '' ?>" href="<?= Url::to(['/course/directory/records', 'entity' => 'batches']) ?>">
-                                <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Batches
-                            </a>
-                            <a class="nav-link <?= $currentCourseEntity === 'sections' ? 'active' : '' ?>" href="<?= Url::to(['/course/directory/records', 'entity' => 'sections']) ?>">
-                                <i class="fa-solid fa-list" aria-hidden="true"></i> Sections
-                            </a>
-                        <?php endif; ?>
-                        <?php if ($canAccessAttendance): ?>
-                            <a class="nav-link <?= isMenuActive(['/academic/subject-assign/index']) ?>" href="<?= Url::to(['/academic/subject-assign/index']) ?>">
-                                <i class="fa-solid fa-user-check" aria-hidden="true"></i> Subject Assignment
-                            </a>
-                            <a class="nav-link <?= isMenuActive(['/academic/attendance/index']) ?>" href="<?= Url::to(['/academic/attendance/index']) ?>">
-                                <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Take Attendance
-                            </a>
-                            <a class="nav-link <?= isMenuActive(['/academic/attendance/history', '/academic/attendance/view']) ?>" href="<?= Url::to(['/academic/attendance/history']) ?>">
-                                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Attendance History
-                            </a>
-                        <?php endif; ?>
-                        <?php if ($canAccessTimetable): ?>
-                            <a class="nav-link <?= isMenuActive(['/timetable/timetable/index']) ?>" href="<?= Url::to(['/timetable/timetable/index']) ?>">
-                                <i class="fa-solid fa-table-cells" aria-hidden="true"></i> Weekly Timetable
-                            </a>
-                            <a class="nav-link <?= isMenuActive(['/timetable/timetable/builder']) ?>" href="<?= Url::to(['/timetable/timetable/builder']) ?>">
-                                <i class="fa-solid fa-calendar-week" aria-hidden="true"></i> Weekly Builder
-                            </a>
-                            <a class="nav-link <?= isMenuActive(['/timetable/timetable/create']) ?>" href="<?= Url::to(['/timetable/timetable/create']) ?>">
-                                <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Class Slot
-                            </a>
-                            <a class="nav-link <?= isMenuActive(['/timetable/timetable/list', '/timetable/timetable/update', '/timetable/timetable/view']) ?>" href="<?= Url::to(['/timetable/timetable/list']) ?>">
-                                <i class="fa-solid fa-table-list" aria-hidden="true"></i> All Slots
-                            </a>
-                        <?php endif; ?>
+                    <div class="collapse <?= $isCourseActive ? 'show' : '' ?> crm-submenu" id="courseSubmenu">
+                        <a class="nav-link <?= $currentRoute === 'course/directory/index' ? 'active' : '' ?>" href="<?= Url::to(['/course']) ?>">
+                            <i class="fa-solid fa-house" aria-hidden="true"></i> Course Directory
+                        </a>
+                        <a class="nav-link <?= $currentCourseEntity === 'courses' ? 'active' : '' ?>" href="<?= Url::to(['/course/directory/records', 'entity' => 'courses']) ?>">
+                            <i class="fa-solid fa-book-open" aria-hidden="true"></i> Courses
+                        </a>
+                        <a class="nav-link <?= $currentCourseEntity === 'subjects' ? 'active' : '' ?>" href="<?= Url::to(['/course/directory/records', 'entity' => 'subjects']) ?>">
+                            <i class="fa-solid fa-book" aria-hidden="true"></i> Subjects
+                        </a>
+                        <a class="nav-link <?= $currentCourseEntity === 'batches' ? 'active' : '' ?>" href="<?= Url::to(['/course/directory/records', 'entity' => 'batches']) ?>">
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Batches
+                        </a>
+                        <a class="nav-link <?= $currentCourseEntity === 'sections' ? 'active' : '' ?>" href="<?= Url::to(['/course/directory/records', 'entity' => 'sections']) ?>">
+                            <i class="fa-solid fa-list" aria-hidden="true"></i> Sections
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($canAccessAttendance): ?>
+                <?php $isAcademicActive = strpos($currentRoute, 'academic/') === 0; ?>
+                <div class="nav-item crm-menu-dropdown">
+                    <button type="button"
+                            class="crm-group-btn <?= $isAcademicActive ? 'is-active' : 'collapsed' ?>"
+                            data-bs-toggle="collapse" data-bs-target="#academicSubmenu"
+                            aria-expanded="<?= $isAcademicActive ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-graduation-cap crm-g-ico" aria-hidden="true"></i>
+                        <span>Academic</span>
+                        <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="collapse <?= $isAcademicActive ? 'show' : '' ?> crm-submenu" id="academicSubmenu">
+                        <a class="nav-link <?= isMenuActive(['/academic/subject-assign/index']) ?>" href="<?= Url::to(['/academic/subject-assign/index']) ?>">
+                            <i class="fa-solid fa-user-check" aria-hidden="true"></i> Subject Assignment
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/academic/attendance/index']) ?>" href="<?= Url::to(['/academic/attendance/index']) ?>">
+                            <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Take Attendance
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/academic/attendance/history', '/academic/attendance/view']) ?>" href="<?= Url::to(['/academic/attendance/history']) ?>">
+                            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Attendance History
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($canAccessTimetable): ?>
+                <?php $isTimetableActive = strpos($currentRoute, 'timetable/') === 0; ?>
+                <div class="nav-item crm-menu-dropdown">
+                    <button type="button"
+                            class="crm-group-btn <?= $isTimetableActive ? 'is-active' : 'collapsed' ?>"
+                            data-bs-toggle="collapse" data-bs-target="#timetableSubmenu"
+                            aria-expanded="<?= $isTimetableActive ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-calendar-days crm-g-ico" aria-hidden="true"></i>
+                        <span>Timetable</span>
+                        <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="collapse <?= $isTimetableActive ? 'show' : '' ?> crm-submenu" id="timetableSubmenu">
+                        <a class="nav-link <?= isMenuActive(['/timetable/timetable/index']) ?>" href="<?= Url::to(['/timetable/timetable/index']) ?>">
+                            <i class="fa-solid fa-table-cells" aria-hidden="true"></i> Weekly Timetable
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/timetable/timetable/builder']) ?>" href="<?= Url::to(['/timetable/timetable/builder']) ?>">
+                            <i class="fa-solid fa-calendar-week" aria-hidden="true"></i> Weekly Builder
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/timetable/timetable/create']) ?>" href="<?= Url::to(['/timetable/timetable/create']) ?>">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Class Slot
+                        </a>
+                        <a class="nav-link <?= isMenuActive(['/timetable/timetable/list', '/timetable/timetable/update', '/timetable/timetable/view']) ?>" href="<?= Url::to(['/timetable/timetable/list']) ?>">
+                            <i class="fa-solid fa-table-list" aria-hidden="true"></i> All Slots
+                        </a>
                     </div>
                 </div>
             <?php endif; ?>
@@ -835,8 +879,8 @@ body.crm-body .fx-table tbody td {
                             class="crm-group-btn <?= $isExamActive ? 'is-active' : 'collapsed' ?>"
                             data-bs-toggle="collapse" data-bs-target="#examSubmenu"
                             aria-expanded="<?= $isExamActive ? 'true' : 'false' ?>">
-                        <i class="fa-solid fa-file-signature crm-g-ico" aria-hidden="true"></i>
-                        <span>Exams</span>
+                        <i class="fa-solid fa-laptop-file crm-g-ico" aria-hidden="true"></i>
+                        <span>Online Exams</span>
                         <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
                     </button>
                     <div class="collapse <?= $isExamActive ? 'show' : '' ?> crm-submenu" id="examSubmenu">
@@ -857,6 +901,32 @@ body.crm-body .fx-table tbody td {
                 </div>
             <?php endif; ?>
 
+            <?php if ($canManageEvaluation || $canViewEvaluationPapers): ?>
+                <?php $isEvaluationActive = strpos($currentRoute, 'evaluation/') === 0; ?>
+                <div class="nav-item crm-menu-dropdown">
+                    <button type="button"
+                            class="crm-group-btn <?= $isEvaluationActive ? 'is-active' : 'collapsed' ?>"
+                            data-bs-toggle="collapse" data-bs-target="#evaluationSubmenu"
+                            aria-expanded="<?= $isEvaluationActive ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-clipboard-check crm-g-ico" aria-hidden="true"></i>
+                        <span>Evaluation</span>
+                        <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="collapse <?= $isEvaluationActive ? 'show' : '' ?> crm-submenu" id="evaluationSubmenu">
+                        <?php if ($canManageEvaluation): ?>
+                            <a class="nav-link <?= isMenuActive(['/evaluation/exam/index', '/evaluation/exam/create', '/evaluation/exam/update', '/evaluation/exam/view', '/evaluation/exam/verify', '/evaluation/exam/print-results']) ?>" href="<?= Url::to(['/evaluation/exam/index']) ?>">
+                                <i class="fa-solid fa-file-pen" aria-hidden="true"></i> Offline Exams
+                            </a>
+                        <?php endif; ?>
+                        <?php if ($canViewEvaluationPapers): ?>
+                            <a class="nav-link <?= isMenuActive(['/evaluation/paper/index', '/evaluation/marks/entry']) ?>" href="<?= Url::to(['/evaluation/paper/index']) ?>">
+                                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> My Papers
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php if ($canAccessFees): ?>
                 <?php $isFeesActive = strpos($currentRoute, 'fees/') === 0; ?>
                 <div class="nav-item crm-menu-dropdown">
@@ -865,7 +935,7 @@ body.crm-body .fx-table tbody td {
                             data-bs-toggle="collapse" data-bs-target="#feesSubmenu"
                             aria-expanded="<?= $isFeesActive ? 'true' : 'false' ?>">
                         <i class="fa-solid fa-indian-rupee-sign crm-g-ico" aria-hidden="true"></i>
-                        <span>Finance</span>
+                        <span>Fees</span>
                         <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
                     </button>
                     <div class="collapse <?= $isFeesActive ? 'show' : '' ?> crm-submenu" id="feesSubmenu">
@@ -919,15 +989,15 @@ body.crm-body .fx-table tbody td {
                 </div>
             <?php endif; ?>
 
-            <?php if ($canAccessUsersAndRights): ?>
-                <?php $isUsersActive = strpos($currentRoute, 'users/') === 0 || strpos($currentRoute, 'user/') === 0 || strpos($currentRoute, 'rights') === 0; ?>
+            <?php if ($canAccessUsers): ?>
+                <?php $isUsersActive = strpos($currentRoute, 'users/') === 0 || strpos($currentRoute, 'user/') === 0; ?>
                 <div class="nav-item crm-menu-dropdown">
                     <button type="button"
                             class="crm-group-btn <?= $isUsersActive ? 'is-active' : 'collapsed' ?>"
                             data-bs-toggle="collapse" data-bs-target="#usersSubmenu"
                             aria-expanded="<?= $isUsersActive ? 'true' : 'false' ?>">
-                        <i class="fa-solid fa-user-gear crm-g-ico" aria-hidden="true"></i>
-                        <span>Administration</span>
+                        <i class="fa-solid fa-users-gear crm-g-ico" aria-hidden="true"></i>
+                        <span>Users</span>
                         <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
                     </button>
                     <div class="collapse <?= $isUsersActive ? 'show' : '' ?> crm-submenu" id="usersSubmenu">
@@ -940,6 +1010,22 @@ body.crm-body .fx-table tbody td {
                         <a class="nav-link <?= isMenuActive(['/users/user/login-history', '/user/login-history']) ?>" href="<?= Url::to(['/users/user/login-history']) ?>">
                             <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Login History
                         </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($canAccessRights): ?>
+                <?php $isRightsActive = strpos($currentRoute, 'rights') === 0; ?>
+                <div class="nav-item crm-menu-dropdown">
+                    <button type="button"
+                            class="crm-group-btn <?= $isRightsActive ? 'is-active' : 'collapsed' ?>"
+                            data-bs-toggle="collapse" data-bs-target="#rightsSubmenu"
+                            aria-expanded="<?= $isRightsActive ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-shield-halved crm-g-ico" aria-hidden="true"></i>
+                        <span>Roles &amp; Rights</span>
+                        <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="collapse <?= $isRightsActive ? 'show' : '' ?> crm-submenu" id="rightsSubmenu">
                         <?php if (Yii::$app->user->can('SuperAdmin') || Yii::$app->user->can('admin') || canAccessRoute('/rights/*') || canAccessRoute('/rights/assignment')): ?>
                             <a class="nav-link <?= isMenuActive(['/rights/assignment/index', '/rights/assignment/view', '/rights/assignment']) ?>" href="<?= Url::to(['/rights/assignment']) ?>">
                                 <i class="fa-solid fa-user-shield" aria-hidden="true"></i> Assignments
