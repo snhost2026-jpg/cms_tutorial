@@ -386,15 +386,10 @@ class DashboardDataService
             });
         }
 
-        // 6. Holidays (fetched from DB if a holidays table exists; never hardcoded)
+        // 6. Holidays (fetched from Academic Holiday submodule if table exists; never hardcoded)
         $holidays = [];
         if (self::tableExists('holidays')) {
-            $holidays = (new Query())
-                ->select(['date' => 'holiday_date', 'name' => 'title'])
-                ->from('holidays')
-                ->where(['YEAR(holiday_date)' => (int) date('Y')])
-                ->orderBy(['holiday_date' => SORT_ASC])
-                ->all();
+            $holidays = \app\modules\academic\models\Holiday::fetchForYear((int) date('Y'), true, true);
         }
 
         $lastAttendanceDate = !empty($attendanceStats['recent'][0]['attendance_date'])
@@ -634,15 +629,10 @@ class DashboardDataService
             }
         }
 
-        // 7. Holidays (fetched from DB if a holidays table exists; never hardcoded)
+        // 7. Holidays (fetched from Academic Holiday submodule if table exists; never hardcoded)
         $holidays = [];
         if (self::tableExists('holidays')) {
-            $holidays = (new Query())
-                ->select(['date' => 'holiday_date', 'name' => 'title'])
-                ->from('holidays')
-                ->where(['YEAR(holiday_date)' => (int) date('Y')])
-                ->orderBy(['holiday_date' => SORT_ASC])
-                ->all();
+            $holidays = \app\modules\academic\models\Holiday::fetchForYear((int) date('Y'), true, true);
         }
 
         return [

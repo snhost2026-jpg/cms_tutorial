@@ -80,6 +80,14 @@ $canAccessAttendance = !Yii::$app->user->isGuest && (
     canAccessRoute('/attendance')
 );
 
+$canAccessHoliday = !Yii::$app->user->isGuest && (
+    $canAccessAttendance ||
+    Yii::$app->user->can('employee') ||
+    Yii::$app->user->can('Student') ||
+    canAccessRoute('/academic/holiday/*') ||
+    canAccessRoute('/academic/holiday/index')
+);
+
 $canAccessTimetable = !Yii::$app->user->isGuest && (
     Yii::$app->user->can('SuperAdmin') ||
     Yii::$app->user->can('admin') ||
@@ -819,7 +827,7 @@ body.crm-body .fx-table tbody td {
                 </div>
             <?php endif; ?>
 
-            <?php if ($canAccessAttendance): ?>
+            <?php if ($canAccessAttendance || $canAccessHoliday): ?>
                 <?php $isAcademicActive = strpos($currentRoute, 'academic/') === 0; ?>
                 <div class="nav-item crm-menu-dropdown">
                     <button type="button"
@@ -831,15 +839,22 @@ body.crm-body .fx-table tbody td {
                         <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
                     </button>
                     <div class="collapse <?= $isAcademicActive ? 'show' : '' ?> crm-submenu" id="academicSubmenu">
-                        <a class="nav-link <?= isMenuActive(['/academic/subject-assign/index']) ?>" href="<?= Url::to(['/academic/subject-assign/index']) ?>">
-                            <i class="fa-solid fa-user-check" aria-hidden="true"></i> Subject Assignment
-                        </a>
-                        <a class="nav-link <?= isMenuActive(['/academic/attendance/index']) ?>" href="<?= Url::to(['/academic/attendance/index']) ?>">
-                            <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Take Attendance
-                        </a>
-                        <a class="nav-link <?= isMenuActive(['/academic/attendance/history', '/academic/attendance/view']) ?>" href="<?= Url::to(['/academic/attendance/history']) ?>">
-                            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Attendance History
-                        </a>
+                        <?php if ($canAccessAttendance): ?>
+                            <a class="nav-link <?= isMenuActive(['/academic/subject-assign/index']) ?>" href="<?= Url::to(['/academic/subject-assign/index']) ?>">
+                                <i class="fa-solid fa-user-check" aria-hidden="true"></i> Subject Assignment
+                            </a>
+                            <a class="nav-link <?= isMenuActive(['/academic/attendance/index']) ?>" href="<?= Url::to(['/academic/attendance/index']) ?>">
+                                <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Take Attendance
+                            </a>
+                            <a class="nav-link <?= isMenuActive(['/academic/attendance/history', '/academic/attendance/view']) ?>" href="<?= Url::to(['/academic/attendance/history']) ?>">
+                                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Attendance History
+                            </a>
+                        <?php endif; ?>
+                        <?php if ($canAccessHoliday): ?>
+                            <a class="nav-link <?= isMenuActive(['/academic/holiday/index', '/academic/holiday/create', '/academic/holiday/update']) ?>" href="<?= Url::to(['/academic/holiday/index']) ?>">
+                                <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Holidays
+                            </a>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php endif; ?>
