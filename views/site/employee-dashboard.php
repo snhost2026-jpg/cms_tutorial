@@ -2,9 +2,11 @@
 
 use app\modules\employee\models\Employee;
 use app\modules\employee\models\EmployeeInfo;
+use app\modules\notice\models\Notice;
 use app\modules\timetable\models\CoachingTimetable;
 use yii\helpers\Html;
 use yii\helpers\Json;
+use yii\helpers\StringHelper;
 use yii\helpers\Url;
 
 /** @var yii\web\View $this */
@@ -161,6 +163,16 @@ a.hx-kpi:hover .hx-kpi-arrow{opacity:1;color:var(--hx-pri);transform:translateX(
 .hx-crs{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;font-size:13px;font-weight:600}
 .hx-crs+.hx-crs{border-top:1px solid var(--hx-line)}
 .hx-crs-s{max-height:230px;overflow-y:auto}
+.hx-main-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.hx-nt-list{display:flex;flex-direction:column;gap:10px}
+.hx-nt-item{padding:12px 14px;border:1px solid var(--hx-line);border-radius:14px;background:#fafbff;transition:border-color .15s,background .15s}
+.hx-nt-item:hover{border-color:#c7d2fe;background:#fff}
+.hx-nt-item.is-pinned{border-left:4px solid var(--hx-pri)}
+.hx-nt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.hx-nt-title{font-size:14px;font-weight:700;color:var(--hx-ink);text-decoration:none}
+.hx-nt-title:hover{color:var(--hx-pri);text-decoration:underline}
+.hx-nt-body{font-size:12.5px;color:var(--hx-sub);line-height:1.45;margin:4px 0 6px}
+.hx-nt-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--hx-sub)}
 
 .hx-pane-in{animation:hxIn .3s ease both}
 @keyframes hxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -187,6 +199,8 @@ a.hx-kpi:hover .hx-kpi-arrow{opacity:1;color:var(--hx-pri);transform:translateX(
         $isActive = (int) $employee->is_status === Employee::STATUS_ACTIVE;
         $holidays = $dashboard['holidays'] ?? [];
         $coursesSummary = $dashboard['coursesSummary'] ?? [];
+        $notices = $dashboard['notices'] ?? [];
+        $canPostNotice = !Yii::$app->user->isGuest && Notice::canAddNotice((int) Yii::$app->user->id);
         $profileUrl = $isStaffViewer
             ? ['/site/employee-profile', 'id' => $employee->emp_master_id]
             : ['/site/employee-profile'];
@@ -270,6 +284,7 @@ a.hx-kpi:hover .hx-kpi-arrow{opacity:1;color:var(--hx-pri);transform:translateX(
 
         <div class="hx-grid">
             <!-- MAIN -->
+            <div class="hx-main-col">
             <main class="hx-panel">
                 <ul class="nav hx-tabs" role="tablist">
                     <li><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#hx-today" type="button">Today<span class="cnt"><?= $todayCount ?></span></button></li>
@@ -411,6 +426,52 @@ a.hx-kpi:hover .hx-kpi-arrow{opacity:1;color:var(--hx-pri);transform:translateX(
                     </div>
                 </div>
             </main>
+
+            <section class="hx-panel" id="hxNoticeBoard">
+                <div class="hx-ph">
+                    <div class="d-flex align-items-center gap-2">
+                        <h3 class="hx-pt"><i class="fa-solid fa-bullhorn me-2" style="color:var(--hx-pri);" aria-hidden="true"></i>Notice Board</h3>
+                        <span class="hx-pill"><?= count($notices) ?></span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <?php if ($canPostNotice): ?>
+                            <?= Html::a('<i class="fa-solid fa-plus" aria-hidden="true"></i> Post notice', ['/notice/notice/create'], ['class' => 'hx-btn hx-btn-sm hx-btn-pri']) ?>
+                        <?php endif; ?>
+                        <?= Html::a('View all <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>', ['/notice/notice/index'], ['class' => 'hx-btn hx-btn-sm']) ?>
+                    </div>
+                </div>
+                <div class="hx-pb">
+                    <?php if (empty($notices)): ?>
+                        <?= $empty('fa-bullhorn', 'No notices posted right now.') ?>
+                    <?php else: ?>
+                        <div class="hx-nt-list">
+                            <?php foreach ($notices as $notice): ?>
+                                <?php
+                                $priTone = $notice->priority === Notice::PRIORITY_URGENT ? 'bad' : ($notice->priority === Notice::PRIORITY_IMPORTANT ? 'warn' : '');
+                                $dateRaw = $notice->published_at ?: date('Y-m-d H:i:s', (int) $notice->created_at);
+                                ?>
+                                <article class="hx-nt-item<?= ((int) $notice->is_pinned === 1) ? ' is-pinned' : '' ?>">
+                                    <div class="hx-nt-top">
+                                        <?= Html::a(Html::encode($notice->title), ['/notice/notice/view', 'id' => $notice->id], ['class' => 'hx-nt-title']) ?>
+                                        <span class="d-flex flex-wrap gap-1">
+                                            <?php if ((int) $notice->is_pinned === 1): ?>
+                                                <span class="hx-pill pri"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i>Pinned</span>
+                                            <?php endif; ?>
+                                            <span class="hx-pill <?= $priTone ?>"><?= Html::encode($notice->priorityLabel()) ?></span>
+                                        </span>
+                                    </div>
+                                    <p class="hx-nt-body"><?= Html::encode(StringHelper::truncateWords(strip_tags($notice->body), 24)) ?></p>
+                                    <div class="hx-nt-meta">
+                                        <span><i class="fa-solid fa-user-pen me-1" aria-hidden="true"></i><?= Html::encode($notice->getSenderName()) ?> (<?= Html::encode($notice->getSenderRoleLabel()) ?>)</span>
+                                        <span><i class="fa-regular fa-clock me-1" aria-hidden="true"></i><?= Html::encode(date('d M Y', strtotime($dateRaw))) ?></span>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </section>
+            </div>
 
             <!-- SIDEBAR -->
             <aside class="hx-side">

@@ -126,6 +126,9 @@ $config = [
         'evaluation' => [
             'class' => 'app\modules\evaluation\Module',
         ],
+        'notice' => [
+            'class' => 'app\modules\notice\Module',
+        ],
         'fees' => [
             'class' => 'app\modules\fees\Module',
         ],
@@ -276,6 +279,8 @@ $config = [
                 'evaluation/exam/<action:[\w\-]+>' => 'evaluation/exam/<action>',
                 'evaluation/exam' => 'evaluation/exam/index',
                 'evaluation' => 'evaluation/paper/index',
+                'notice/<action:[\w\-]+>' => 'notice/notice/<action>',
+                'notice' => 'notice/notice/index',
                 'fees/<controller:[\w\-]+>/<action:[\w\-]+>' => 'fees/<controller>/<action>',
                 'fees/<controller:[\w\-]+>' => 'fees/<controller>/index',
                 'fees' => 'fees/default/index',

@@ -161,6 +161,17 @@ $canViewEvaluationPapers = $evalUserId > 0 &&
         canAccessRoute('/evaluation/paper/index')
     );
 
+$noticeUserId = !Yii::$app->user->isGuest ? (int) Yii::$app->user->id : 0;
+$canAddNotice = $noticeUserId > 0 && \app\modules\notice\models\Notice::canAddNotice($noticeUserId);
+$canAccessNotice = $noticeUserId > 0 && (
+    \app\modules\notice\models\Notice::isNoticeAdmin($noticeUserId) ||
+    $canAddNotice ||
+    Yii::$app->user->can('employee') ||
+    Yii::$app->user->can('Student') ||
+    canAccessRoute('/notice/notice/index') ||
+    canAccessRoute('/notice/*')
+);
+
 $canAccessAdmission = !Yii::$app->user->isGuest && (
     Yii::$app->user->can('SuperAdmin') ||
     Yii::$app->user->can('admin') ||
@@ -883,6 +894,30 @@ body.crm-body .fx-table tbody td {
                         <a class="nav-link <?= isMenuActive(['/timetable/timetable/list', '/timetable/timetable/update', '/timetable/timetable/view']) ?>" href="<?= Url::to(['/timetable/timetable/list']) ?>">
                             <i class="fa-solid fa-table-list" aria-hidden="true"></i> All Slots
                         </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($canAccessNotice): ?>
+                <?php $isNoticeActive = strpos($currentRoute, 'notice/') === 0; ?>
+                <div class="nav-item crm-menu-dropdown">
+                    <button type="button"
+                            class="crm-group-btn <?= $isNoticeActive ? 'is-active' : 'collapsed' ?>"
+                            data-bs-toggle="collapse" data-bs-target="#noticeSubmenu"
+                            aria-expanded="<?= $isNoticeActive ? 'true' : 'false' ?>">
+                        <i class="fa-solid fa-bullhorn crm-g-ico" aria-hidden="true"></i>
+                        <span>Notices</span>
+                        <i class="fa-solid fa-chevron-down crm-g-caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="collapse <?= $isNoticeActive ? 'show' : '' ?> crm-submenu" id="noticeSubmenu">
+                        <a class="nav-link <?= isMenuActive(['/notice/notice/index', '/notice/notice/view', '/notice/notice/update']) ?>" href="<?= Url::to(['/notice/notice/index']) ?>">
+                            <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Notice Board
+                        </a>
+                        <?php if ($canAddNotice): ?>
+                            <a class="nav-link <?= isMenuActive(['/notice/notice/create']) ?>" href="<?= Url::to(['/notice/notice/create']) ?>">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> Post Notice
+                            </a>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php endif; ?>

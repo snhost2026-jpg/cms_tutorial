@@ -392,6 +392,19 @@ class DashboardDataService
             $holidays = \app\modules\academic\models\Holiday::fetchForYear((int) date('Y'), true, true);
         }
 
+        // 7. Notices
+        $notices = [];
+        if (self::tableExists('notices')) {
+            if (!empty($student->stu_master_user_id)) {
+                $notices = \app\modules\notice\models\Notice::fetchLatestForUser((int) $student->stu_master_user_id, 5);
+            } else {
+                $notices = \app\modules\notice\models\Notice::fetchForAudiences([
+                    \app\modules\notice\models\Notice::AUDIENCE_ALL,
+                    \app\modules\notice\models\Notice::AUDIENCE_STUDENTS,
+                ], 5);
+            }
+        }
+
         $lastAttendanceDate = !empty($attendanceStats['recent'][0]['attendance_date'])
             ? $attendanceStats['recent'][0]['attendance_date']
             : null;
@@ -414,6 +427,7 @@ class DashboardDataService
                 'upcoming' => $upcomingBirthdays,
             ],
             'holidays' => $holidays,
+            'notices' => $notices,
         ];
     }
 
@@ -635,6 +649,19 @@ class DashboardDataService
             $holidays = \app\modules\academic\models\Holiday::fetchForYear((int) date('Y'), true, true);
         }
 
+        // 8. Notices
+        $notices = [];
+        if (self::tableExists('notices')) {
+            if ($empUserId) {
+                $notices = \app\modules\notice\models\Notice::fetchLatestForUser($empUserId, 5);
+            } else {
+                $notices = \app\modules\notice\models\Notice::fetchForAudiences([
+                    \app\modules\notice\models\Notice::AUDIENCE_ALL,
+                    \app\modules\notice\models\Notice::AUDIENCE_EMPLOYEES,
+                ], 5);
+            }
+        }
+
         return [
             'employee' => $employee,
             'info' => $employee->info,
@@ -659,6 +686,7 @@ class DashboardDataService
             ],
             'coursesSummary' => $coursesSummary,
             'holidays' => $holidays,
+            'notices' => $notices,
         ];
     }
 

@@ -109,3 +109,25 @@ CREATE TABLE IF NOT EXISTS `eval_results` (
   KEY `idx_eval_results_student` (`student_id`),
   KEY `idx_eval_results_rank` (`exam_id`, `rank_in_batch`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 5. Evaluation RBAC permissions (idempotent for direct SQL import) ---------
+
+INSERT IGNORE INTO `auth_item` (`name`, `type`, `description`, `created_at`, `updated_at`) VALUES
+  ('manageEvaluation',   2, 'Full admin management of Offline Evaluation exams, papers, verification, publish, and locking', UNIX_TIMESTAMP(), UNIX_TIMESTAMP()),
+  ('/evaluation/*',      2, 'All Evaluation module routes',        UNIX_TIMESTAMP(), UNIX_TIMESTAMP()),
+  ('/evaluation/exam/*', 2, 'Evaluation admin exam routes',        UNIX_TIMESTAMP(), UNIX_TIMESTAMP()),
+  ('/evaluation/paper/*',2, 'Evaluation teacher My Papers routes', UNIX_TIMESTAMP(), UNIX_TIMESTAMP()),
+  ('/evaluation/marks/*',2, 'Evaluation marks entry routes',       UNIX_TIMESTAMP(), UNIX_TIMESTAMP());
+
+INSERT IGNORE INTO `auth_item_child` (`parent`, `child`)
+SELECT p.name, c.name
+FROM (
+  SELECT 'SuperAdmin' AS parent_name, 'manageEvaluation'    AS child_name UNION ALL
+  SELECT 'SuperAdmin',                '/evaluation/*'       UNION ALL
+  SELECT 'admin',                     'manageEvaluation'    UNION ALL
+  SELECT 'admin',                     '/evaluation/*'       UNION ALL
+  SELECT 'employee',                  '/evaluation/paper/*' UNION ALL
+  SELECT 'employee',                  '/evaluation/marks/*'
+) m
+INNER JOIN `auth_item` p ON p.name = m.parent_name
+INNER JOIN `auth_item` c ON c.name = m.child_name;
