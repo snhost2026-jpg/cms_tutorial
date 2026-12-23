@@ -1,5 +1,6 @@
 <?php
 
+use app\models\User;
 use yii\bootstrap5\LinkPager;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -8,8 +9,28 @@ use yii\helpers\Url;
 /** @var app\modules\users\models\UserSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 /** @var app\models\User[] $users */
+/** @var array $roles */
+/** @var app\modules\users\models\UserCreateForm $quickTempModel */
 
 $this->title = 'User Management';
+$tempBanner = Yii::$app->session->get('temp_user_created_banner');
+if ($tempBanner !== null) {
+    Yii::$app->session->remove('temp_user_created_banner');
+}
+
+$roleOptions = [];
+foreach ($roles ?? [] as $roleObj) {
+    $roleOptions[$roleObj->name] = ucfirst($roleObj->name);
+}
+
+$durationOptions = [
+    1 => '1 Hour',
+    6 => '6 Hours',
+    12 => '12 Hours',
+    24 => '24 Hours (Default)',
+    48 => '48 Hours (2 Days)',
+    72 => '72 Hours (3 Days)',
+];
 ?>
 
 <style>
@@ -57,6 +78,8 @@ $this->title = 'User Management';
 .fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .65rem; }
 .fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
 .fx .btn-primary:hover { background: var(--fx-brand-dark); border-color: var(--fx-brand-dark); }
+.fx .btn-temp { background: #f59e0b; border-color: #f59e0b; color: #1b1b3a; }
+.fx .btn-temp:hover { background: #d97706; border-color: #d97706; color: #fff; }
 .fx .btn-ghost { background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-ink); }
 .fx .btn-ghost:hover { background: var(--fx-brand-soft); border-color: var(--fx-brand-line); color: var(--fx-brand); }
 .fx .btn-ghost-warn { background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-warn-ink); }
@@ -75,6 +98,18 @@ $this->title = 'User Management';
 .fx-card-b { padding: 1.15rem 1.25rem; }
 .fx-card-f { padding: .85rem 1.25rem; border-top: 1px solid var(--fx-line); }
 .fx-hidden { display: none; }
+
+.fx-alert {
+    border-radius: 14px; padding: .85rem 1.1rem; margin-bottom: 1rem;
+    border: 1px solid var(--fx-line); font-size: .875rem;
+}
+.fx-alert-success { background: var(--fx-ok-soft); border-color: var(--fx-ok); color: var(--fx-ok-ink); }
+.fx-alert-danger { background: var(--fx-bad-soft); border-color: var(--fx-bad); color: var(--fx-bad-ink); }
+.fx-temp-creds-card {
+    background: linear-gradient(135deg, #f8f7fc 0%, #fef9ee 100%);
+    border: 1px solid #f59e0b; border-radius: 16px;
+    padding: 1rem 1.25rem; margin-bottom: 1.15rem;
+}
 
 .fx .form-label {
     font-size: .74rem; font-weight: 600; color: var(--fx-muted);
@@ -111,6 +146,7 @@ $this->title = 'User Management';
 .fx-pill-brand   { background: var(--fx-brand-soft); color: var(--fx-brand); border-color: var(--fx-brand-line); }
 .fx-pill-brand:hover { background: var(--fx-brand); color: #fff; }
 .fx-pill-ok      { background: var(--fx-ok-soft); color: var(--fx-ok-ink); border-color: var(--fx-ok); }
+.fx-pill-warn    { background: var(--fx-warn-soft); color: var(--fx-warn-ink); border-color: var(--fx-warn); }
 .fx-pill-bad     { background: var(--fx-bad-soft); color: var(--fx-bad-ink); border-color: var(--fx-bad); }
 .fx-pill-neutral { background: var(--fx-neutral-soft); color: var(--fx-muted); border-color: var(--fx-line); }
 .fx-pill-neutral:hover { background: var(--fx-brand-soft); color: var(--fx-brand); border-color: var(--fx-brand-line); }
@@ -133,16 +169,44 @@ $this->title = 'User Management';
         <div>
             <div class="fx-eyebrow">Users</div>
             <h1 class="fx-title"><?= Html::encode($this->title) ?></h1>
-            <p class="fx-sub">Manage user accounts, RBAC role assignments, passwords, and active status.</p>
+            <p class="fx-sub">Manage user accounts, 24-hour temporary IDs, RBAC role assignments, passwords, and active status.</p>
         </div>
         <div class="fx-actions">
             <?= Html::a('<i class="fa-solid fa-user-shield" aria-hidden="true"></i> User Rights', ['/rights/assignment'], ['class' => 'btn btn-ghost']) ?>
             <?= Html::a('<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Roles', ['/rights/role'], ['class' => 'btn btn-ghost']) ?>
             <?= Html::a('<i class="fa-solid fa-key" aria-hidden="true"></i> Permissions', ['/rights/permission'], ['class' => 'btn btn-ghost']) ?>
             <?= Html::a('<i class="fa-solid fa-route" aria-hidden="true"></i> Routes', ['/rights/route'], ['class' => 'btn btn-ghost']) ?>
+            <button type="button" class="btn btn-temp" data-bs-toggle="modal" data-bs-target="#quickTempUserModal">
+                <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Temp User (24h)
+            </button>
             <?= Html::a('<i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add User', ['create'], ['class' => 'btn btn-primary']) ?>
         </div>
     </div>
+
+    <?php if (is_array($tempBanner) && !empty($tempBanner['username'])): ?>
+        <div class="fx-temp-creds-card alert alert-dismissible fade show" role="alert">
+            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                <div>
+                    <div class="fw-bold mb-1">
+                        <i class="fa-solid fa-hourglass-half text-warning me-1" aria-hidden="true"></i>
+                        Temporary User ID Ready (Disappears automatically on <?= Html::encode($tempBanner['expires_at']) ?>)
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 align-items-center mt-2">
+                        <span><strong>Username:</strong> <code class="fs-6 px-2 py-1 bg-white rounded border"><?= Html::encode($tempBanner['username']) ?></code></span>
+                        <span><strong>Password:</strong> <code class="fs-6 px-2 py-1 bg-white rounded border"><?= Html::encode($tempBanner['password']) ?></code></span>
+                        <span><strong>Role:</strong> <span class="fx-pill fx-pill-brand"><?= Html::encode($tempBanner['role']) ?></span></span>
+                        <button type="button"
+                                class="btn btn-sm btn-ghost"
+                                id="btn-copy-temp-creds"
+                                data-creds="<?= Html::encode('Username: ' . $tempBanner['username'] . "\nPassword: " . $tempBanner['password'] . "\nExpires: " . $tempBanner['expires_at']) ?>">
+                            <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy Credentials
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    <?php endif; ?>
 
     <div id="page-ajax-flash" class="fx-alert fx-alert-success alert-dismissible fade show fx-hidden" role="alert">
         <span id="page-ajax-flash-message"></span>
@@ -152,7 +216,7 @@ $this->title = 'User Management';
     <div class="fx-card">
         <div class="fx-toolbar">
             <?= Html::beginForm(['index'], 'get', ['class' => 'row g-2 align-items-end']) ?>
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <label class="form-label">Search</label>
                     <?= Html::activeTextInput($searchModel, 'q', [
                         'class' => 'form-control form-control-sm',
@@ -163,6 +227,13 @@ $this->title = 'User Management';
                     <label class="form-label">Status</label>
                     <?= Html::activeDropDownList($searchModel, 'status', ['10' => 'Active', '9' => 'Inactive', '0' => 'Deleted'], [
                         'prompt' => 'All Statuses',
+                        'class' => 'form-select form-select-sm',
+                    ]) ?>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Account Type</label>
+                    <?= Html::activeDropDownList($searchModel, 'account_type', ['permanent' => 'Permanent', 'temporary' => 'Temporary (24h)'], [
+                        'prompt' => 'All Accounts',
                         'class' => 'form-select form-select-sm',
                     ]) ?>
                 </div>
@@ -180,7 +251,7 @@ $this->title = 'User Management';
                         <th>Username</th>
                         <th>Email</th>
                         <th>Role</th>
-                        <th>Status</th>
+                        <th>Status / Lifespan</th>
                         <th class="fx-col-act text-end">Action</th>
                     </tr>
                 </thead>
@@ -209,15 +280,26 @@ $this->title = 'User Management';
                                 </a>
                             </td>
                             <td>
-                                <?php if ((int)$user->status === 10): ?>
-                                    <span class="fx-pill fx-pill-ok">
-                                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Active
-                                    </span>
-                                <?php else: ?>
-                                    <span class="fx-pill fx-pill-bad">
-                                        <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Inactive
-                                    </span>
-                                <?php endif; ?>
+                                <div class="d-inline-flex flex-wrap gap-1 align-items-center">
+                                    <?php if ((int)$user->status === 10): ?>
+                                        <span class="fx-pill fx-pill-ok">
+                                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Active
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="fx-pill fx-pill-bad">
+                                            <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Inactive
+                                        </span>
+                                    <?php endif; ?>
+
+                                    <?php if ($user->isTemporary()): ?>
+                                        <span class="fx-pill fx-pill-warn"
+                                              data-bs-toggle="tooltip"
+                                              title="Auto-disappears on <?= $user->expires_at ? Html::encode(Yii::$app->formatter->asDatetime((int) $user->expires_at)) : 'expiry' ?>">
+                                            <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                                            <?= Html::encode($user->getFormattedRemainingTime() ?: 'Temporary') ?>
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
                             </td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
@@ -273,6 +355,77 @@ $this->title = 'User Management';
     </div>
 </div>
 
+<!-- Quick Create 24-Hour Temporary User Modal -->
+<div class="modal fade" id="quickTempUserModal" tabindex="-1" aria-labelledby="quickTempUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content fx-modal-content shadow">
+            <div class="modal-header border-bottom py-3">
+                <h5 class="modal-title fw-bold" id="quickTempUserModalLabel">
+                    <i class="fa-solid fa-hourglass-half text-warning me-2" aria-hidden="true"></i>Create 24-Hour Temporary User
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <?= Html::beginForm(['create-temp'], 'post', ['autocomplete' => 'off']) ?>
+                <div class="modal-body p-4">
+                    <p class="small text-muted mb-3">
+                        This user ID can log in immediately and will automatically expire and disappear once its timer reaches zero.
+                    </p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="temp-modal-username" class="form-label">Temp User ID <span class="text-danger">*</span></label>
+                            <?= Html::activeTextInput($quickTempModel, 'username', [
+                                'class' => 'form-control',
+                                'id' => 'temp-modal-username',
+                                'required' => true,
+                            ]) ?>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="temp-modal-password" class="form-label">Password <span class="text-danger">*</span></label>
+                            <?= Html::activeTextInput($quickTempModel, 'password', [
+                                'class' => 'form-control',
+                                'id' => 'temp-modal-password',
+                                'required' => true,
+                            ]) ?>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="temp-modal-role" class="form-label">Role <span class="text-danger">*</span></label>
+                            <?= Html::activeDropDownList($quickTempModel, 'role', $roleOptions, [
+                                'class' => 'form-select',
+                                'id' => 'temp-modal-role',
+                                'required' => true,
+                            ]) ?>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="temp-modal-hours" class="form-label">Disappears After</label>
+                            <?= Html::activeDropDownList($quickTempModel, 'expiry_hours', $durationOptions, [
+                                'class' => 'form-select',
+                                'id' => 'temp-modal-hours',
+                            ]) ?>
+                        </div>
+                        <div class="col-12">
+                            <label for="temp-modal-email" class="form-label">Email (Optional)</label>
+                            <?= Html::activeInput('email', $quickTempModel, 'email', [
+                                'class' => 'form-control',
+                                'id' => 'temp-modal-email',
+                                'placeholder' => 'Leave blank if not sending email',
+                            ]) ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer fx-modal-footer d-flex justify-content-between">
+                    <?= Html::a('Full Create Form', ['create', 'temp' => 1], ['class' => 'btn btn-link text-decoration-none p-0 small text-muted']) ?>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm px-3">
+                            <i class="fa-solid fa-check me-1" aria-hidden="true"></i> Create Temp User
+                        </button>
+                    </div>
+                </div>
+            <?= Html::endForm() ?>
+        </div>
+    </div>
+</div>
+
 <!-- Edit Username Modal -->
 <div class="modal fade" id="editUsernameModal" tabindex="-1" aria-labelledby="editUsernameModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -322,6 +475,18 @@ $this->title = 'User Management';
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const copyBtn = document.getElementById('btn-copy-temp-creds');
+    if (copyBtn && navigator.clipboard) {
+        copyBtn.addEventListener('click', function () {
+            const creds = this.getAttribute('data-creds') || '';
+            navigator.clipboard.writeText(creds).then(() => {
+                const orig = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+                setTimeout(() => { copyBtn.innerHTML = orig; }, 1800);
+            });
+        });
+    }
+
     const modalEl = document.getElementById('editUsernameModal');
     if (!modalEl) return;
 
@@ -331,7 +496,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const usernameInput = document.getElementById('modal-username-input');
     const emailInput = document.getElementById('modal-email-input');
     const usernameError = document.getElementById('modal-username-error');
-    const usernameHint = document.getElementById('modal-username-hint');
     const globalAlert = document.getElementById('modal-global-alert');
     const saveBtn = document.getElementById('modal-save-btn');
     const fullEditLink = document.getElementById('modal-full-edit-link');
@@ -384,7 +548,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Same username as currently saved for this user
         if (val.toLowerCase() === originalUsername.toLowerCase()) {
             usernameInput.classList.remove('is-invalid', 'is-valid');
             usernameError.style.display = 'none';
@@ -424,7 +587,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const currentId = userIdInput.value;
         const newUsername = usernameInput.value.trim();
-        const newEmail = emailInput.value.trim();
 
         if (newUsername === '') {
             usernameError.style.display = 'block';
@@ -450,20 +612,17 @@ document.addEventListener('DOMContentLoaded', function () {
             saveBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Save Changes';
 
             if (res.success) {
-                // Update text on page
                 const nameEl = document.getElementById(`user-name-${currentId}`);
                 if (nameEl) nameEl.textContent = res.user.username;
 
                 const emailEl = document.getElementById(`user-email-${currentId}`);
                 if (emailEl) emailEl.textContent = res.user.email || '-';
 
-                // Update data attributes on buttons in that row
                 document.querySelectorAll(`.btn-open-edit-modal[data-id="${currentId}"]`).forEach(b => {
                     b.setAttribute('data-username', res.user.username);
                     b.setAttribute('data-email', res.user.email || '');
                 });
 
-                // Highlight updated row briefly
                 const row = document.getElementById(`user-row-${currentId}`);
                 if (row) {
                     row.classList.add('table-success');
@@ -472,7 +631,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 modal.hide();
 
-                // Show flash
                 pageFlashMsg.textContent = `Username updated successfully to "${res.user.username}".`;
                 pageFlash.style.display = 'block';
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -487,7 +645,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         })
-        .catch(err => {
+        .catch(() => {
             saveBtn.disabled = false;
             saveBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Save Changes';
             globalAlert.textContent = 'An error occurred while saving. Please try again.';
