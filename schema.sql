@@ -16,12 +16,15 @@ CREATE TABLE `user` (
   `password_reset_token` VARCHAR(255) DEFAULT NULL,
   `email` VARCHAR(150) NOT NULL,
   `status` SMALLINT NOT NULL DEFAULT 10,
+  `is_temporary` TINYINT(1) NOT NULL DEFAULT 0,
+  `expires_at` INT DEFAULT NULL,
   `created_at` INT NOT NULL,
   `updated_at` INT NOT NULL,
   `otp_code` VARCHAR(10) DEFAULT NULL,
   `otp_expiry` DATETIME DEFAULT NULL,
   `otp_verified` TINYINT(1) DEFAULT 0,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_user_temp_expiry` (`is_temporary`, `expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
@@ -970,6 +973,7 @@ INSERT IGNORE INTO `migration` (`version`, `apply_time`) VALUES
 ('m261128_000002_add_profile_image_to_student_info', UNIX_TIMESTAMP()),
 ('m261128_000003_create_coaching_timetable_table', UNIX_TIMESTAMP()),
 ('m261128_000004_create_fee_management_tables', UNIX_TIMESTAMP()),
-('m261129_000001_create_admission_tables', UNIX_TIMESTAMP());
+('m261129_000001_create_admission_tables', UNIX_TIMESTAMP()),
+('m261223_000001_add_temporary_user_columns_to_user', UNIX_TIMESTAMP());
 
 SET FOREIGN_KEY_CHECKS = 1;

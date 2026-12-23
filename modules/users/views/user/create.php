@@ -1,14 +1,25 @@
 <?php
 
+use app\models\User;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
-$this->title = 'Add User';
+$isTempMode = !empty($model->is_temporary);
+$this->title = $isTempMode ? 'Create Temporary User (24h)' : 'Add User';
 
 $roleList = [];
 foreach ($roles as $role) {
     $roleList[$role->name] = ucfirst($role->name);
 }
+
+$durationOptions = [
+    1 => '1 Hour',
+    6 => '6 Hours',
+    12 => '12 Hours',
+    24 => '24 Hours (Recommended)',
+    48 => '48 Hours (2 Days)',
+    72 => '72 Hours (3 Days)',
+];
 ?>
 
 <style>
@@ -22,10 +33,11 @@ foreach ($roles as $role) {
     --fx-brand-dark: #4a31b8;
     --fx-brand-soft: #f1eeff;
     --fx-brand-line: #d9d2ff;
+    --fx-warn-soft: #fef3e2;
+    --fx-warn-ink: #92400e;
     --fx-bad-ink: #9f1239;
     --fx-bad-soft: #ffe9ee;
     --fx-bad: #e11d48;
-    --fx-shadow: 0 1px 2px rgba(27, 27, 58, .04);
     color: var(--fx-ink);
     font-variant-numeric: tabular-nums;
 }
@@ -46,6 +58,7 @@ foreach ($roles as $role) {
     border-radius: 12px; font-weight: 600; font-size: .875rem;
     padding: .52rem .95rem; display: inline-flex; align-items: center; gap: .45rem;
 }
+.fx .btn-sm { border-radius: 8px; font-size: .8rem; padding: .35rem .65rem; }
 .fx .btn-primary { background: var(--fx-brand); border-color: var(--fx-brand); color: #fff; }
 .fx .btn-primary:hover { background: var(--fx-brand-dark); border-color: var(--fx-brand-dark); }
 .fx .btn-ghost { background: var(--fx-surface); border: 1px solid var(--fx-line); color: var(--fx-ink); }
@@ -73,6 +86,14 @@ foreach ($roles as $role) {
     background: var(--fx-bad-soft); border: 1px solid var(--fx-bad); color: var(--fx-bad-ink);
     border-radius: 12px; padding: .85rem 1rem; margin-bottom: 1rem; font-size: .85rem;
 }
+.fx-temp-box {
+    background: var(--fx-surface-soft);
+    border: 1px solid var(--fx-brand-line);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    margin-top: .75rem;
+}
+.fx-hidden { display: none; }
 </style>
 
 <div class="fx">
@@ -80,9 +101,12 @@ foreach ($roles as $role) {
         <div>
             <div class="fx-eyebrow">Users</div>
             <h1 class="fx-title"><?= Html::encode($this->title) ?></h1>
-            <p class="fx-sub">Create a new system account and assign an initial RBAC role.</p>
+            <p class="fx-sub">Create a permanent account or a 24-hour temporary user ID that disappears automatically after expiry.</p>
         </div>
         <div class="fx-actions">
+            <button type="button" id="btn-generate-temp-creds" class="btn btn-ghost">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Generate 24h Temp ID
+            </button>
             <?= Html::a('<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Users', ['index'], ['class' => 'btn btn-ghost']) ?>
         </div>
     </div>
@@ -93,21 +117,41 @@ foreach ($roles as $role) {
     <div class="fx-split-sec">
         <div class="fx-split-aside">
             <h2><i class="fa-solid fa-user-shield" aria-hidden="true"></i>Account &amp; Role</h2>
-            <p>Choose a unique username, email address, temporary password, and initial RBAC role for this user.</p>
+            <p>Choose a unique username, password, and RBAC role. For 24-hour temporary accounts, email is optional and the account auto-deletes upon expiry.</p>
         </div>
         <div class="fx-split-card">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <?= $form->field($model, 'username')->textInput(['class' => 'form-control']) ?>
+                    <?= $form->field($model, 'username')->textInput(['class' => 'form-control', 'id' => 'usercreateform-username', 'autocomplete' => 'off']) ?>
                 </div>
                 <div class="col-md-6">
-                    <?= $form->field($model, 'email')->textInput(['class' => 'form-control']) ?>
+                    <?= $form->field($model, 'email')->textInput(['class' => 'form-control', 'id' => 'usercreateform-email', 'placeholder' => 'Optional for temporary users']) ?>
                 </div>
                 <div class="col-md-6">
-                    <?= $form->field($model, 'password')->passwordInput(['class' => 'form-control']) ?>
+                    <?= $form->field($model, 'password')->textInput(['class' => 'form-control', 'id' => 'usercreateform-password', 'autocomplete' => 'new-password']) ?>
                 </div>
                 <div class="col-md-6">
                     <?= $form->field($model, 'role')->dropDownList($roleList, ['prompt' => 'Select Role', 'class' => 'form-select']) ?>
+                </div>
+            </div>
+
+            <div class="fx-temp-box">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-7">
+                        <div class="form-check form-switch mb-0">
+                            <?= Html::activeCheckbox($model, 'is_temporary', [
+                                'class' => 'form-check-input',
+                                'id' => 'usercreateform-is_temporary',
+                                'label' => '<strong>Temporary Account</strong> <span class="text-muted small d-block">Automatically locks out &amp; removes the user ID after the lifespan ends.</span>',
+                            ]) ?>
+                        </div>
+                    </div>
+                    <div class="col-md-5 <?= $isTempMode ? '' : 'fx-hidden' ?>" id="temp-duration-wrap">
+                        <?= $form->field($model, 'expiry_hours')->dropDownList($durationOptions, [
+                            'class' => 'form-select',
+                            'id' => 'usercreateform-expiry_hours',
+                        ]) ?>
+                    </div>
                 </div>
             </div>
         </div>
@@ -119,3 +163,52 @@ foreach ($roles as $role) {
     </div>
     <?php ActiveForm::end(); ?>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tempCheckbox = document.getElementById('usercreateform-is_temporary');
+    const durationWrap = document.getElementById('temp-duration-wrap');
+    const genBtn = document.getElementById('btn-generate-temp-creds');
+    const usernameInput = document.getElementById('usercreateform-username');
+    const passwordInput = document.getElementById('usercreateform-password');
+    const hoursSelect = document.getElementById('usercreateform-expiry_hours');
+
+    function syncTempVisibility() {
+        if (!tempCheckbox || !durationWrap) return;
+        durationWrap.classList.toggle('fx-hidden', !tempCheckbox.checked);
+    }
+
+    function randomToken(len, charset) {
+        const bytes = new Uint8Array(len);
+        (window.crypto || window.msCrypto).getRandomValues(bytes);
+        let out = '';
+        for (let i = 0; i < len; i++) {
+            out += charset[bytes[i] % charset.length];
+        }
+        return out;
+    }
+
+    if (tempCheckbox) {
+        tempCheckbox.addEventListener('change', syncTempVisibility);
+        syncTempVisibility();
+    }
+
+    if (genBtn) {
+        genBtn.addEventListener('click', function () {
+            if (tempCheckbox) {
+                tempCheckbox.checked = true;
+                syncTempVisibility();
+            }
+            if (hoursSelect) {
+                hoursSelect.value = '<?= User::DEFAULT_TEMP_HOURS ?>';
+            }
+            if (usernameInput) {
+                usernameInput.value = 'temp_' + randomToken(6, 'abcdefghjkmnpqrstuvwxyz23456789');
+            }
+            if (passwordInput) {
+                passwordInput.value = randomToken(10, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#');
+            }
+        });
+    }
+});
+</script>

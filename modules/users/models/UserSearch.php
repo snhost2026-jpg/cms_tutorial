@@ -13,6 +13,7 @@ class UserSearch extends Model
 {
     public $q;
     public $status;
+    public $account_type;
 
     public function formName()
     {
@@ -22,15 +23,26 @@ class UserSearch extends Model
     public function rules()
     {
         return [
-            [['q', 'status'], 'trim'],
+            [['q', 'status', 'account_type'], 'trim'],
             [['q'], 'string', 'max' => 150],
             [['status'], 'in', 'range' => ['0', '9', '10', 0, 9, 10]],
+            [['account_type'], 'in', 'range' => ['permanent', 'temporary']],
         ];
     }
 
     public function search(array $params, int $pageSize = 25): ActiveDataProvider
     {
         $query = User::find();
+
+        // Hide expired temporary users immediately even if cleanup hasn't run yet
+        if (User::hasTemporaryColumns()) {
+            $query->andWhere([
+                'or',
+                ['is_temporary' => 0],
+                ['expires_at' => null],
+                ['>', 'expires_at', time()],
+            ]);
+        }
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -46,6 +58,10 @@ class UserSearch extends Model
 
         if ($this->status !== null && $this->status !== '') {
             $query->andWhere(['status' => (int) $this->status]);
+        }
+
+        if (User::hasTemporaryColumns() && $this->account_type !== null && $this->account_type !== '') {
+            $query->andWhere(['is_temporary' => $this->account_type === 'temporary' ? 1 : 0]);
         }
 
         if ($this->q !== null && $this->q !== '') {

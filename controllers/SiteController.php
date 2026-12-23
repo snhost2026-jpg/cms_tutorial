@@ -332,6 +332,7 @@ class SiteController extends Controller
 
         // Step 1: Username + password submit
         if (Yii::$app->request->isPost && Yii::$app->request->post('login_step') === 'credentials') {
+            \app\models\User::purgeExpiredTemporaryUsers();
             $model->scenario = 'login';
 
             if ($model->load(Yii::$app->request->post()) && $model->validate()) {
